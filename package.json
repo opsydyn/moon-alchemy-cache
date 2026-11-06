@@ -1,0 +1,10 @@
+{
+  "name": "@opsydyn/moon-cache-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "workspaces": ["experiments/*", "packages/*"],
+  "devDependencies": {
+    "@moonrepo/cli": "2.6.5"
+  }
+}

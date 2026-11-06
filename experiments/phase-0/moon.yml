@@ -1,0 +1,33 @@
+tasks:
+  formatCheck:
+    command: bun run format:check
+    options:
+      cache: false
+  lint:
+    command: bun run lint
+    options:
+      cache: false
+  typecheck:
+    command: bun run typecheck
+    options:
+      cache: false
+  probeMoon:
+    command: bun run probe:moon
+    options:
+      cache: false
+  probeR2:
+    command: bun run probe:r2
+    options:
+      cache: false
+  probeAlchemy:
+    command: bun run probe:alchemy
+    options:
+      cache: false
+  probeAlchemyLocal:
+    command: bun run probe:alchemy:local
+    options:
+      cache: false
+  probeTooling:
+    command: bun run probe:tooling
+    options:
+      cache: false

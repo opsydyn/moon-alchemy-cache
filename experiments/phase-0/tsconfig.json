@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "types": ["bun"],
+    "paths": { "miniflare": ["./vendor/miniflare.d.ts"] },
+    "plugins": [{ "name": "@effect/language-service", "diagnostics": false }]
+  },
+  "include": ["*.ts"],
+  "exclude": ["r2-worker.ts", "alchemy.run.ts", "alchemy-worker.ts"]
+}

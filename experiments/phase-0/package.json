@@ -1,0 +1,33 @@
+{
+  "name": "@opsydyn/moon-cache-phase-0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probe:moon": "bun moon-wire.ts",
+    "probe:r2": "bun r2-probe.ts",
+    "probe:alchemy": "bun alchemy-bundle.ts",
+    "probe:alchemy:local": "bun alchemy-local.ts",
+    "probe:tooling": "bun tooling-probe.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json && tsc --noEmit -p tsconfig.alchemy.json",
+    "lint": "effect-tsgo oxlint --type-aware --deny-warnings .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
+  },
+  "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.85",
+    "@cloudflare/workers-types": "5.20261106.1",
+    "@effect/platform-bun": "4.1.2",
+    "@effect/platform-node": "4.1.2",
+    "@effect/tsgo": "0.67.4",
+    "@types/bun": "1.4.4",
+    "@types/react": "19.2.17",
+    "alchemy": "2.0.0-beta.85",
+    "effect": "4.1.2",
+    "miniflare": "4.20260730.0",
+    "oxfmt": "0.76.0",
+    "oxlint": "1.91.0",
+    "oxlint-tsgolint": "7.0.2005",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.4"
+}
