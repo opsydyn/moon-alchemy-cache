@@ -1,0 +1,27 @@
+{
+  "name": "@opsydyn/moon-cache-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "lint": "effect-tsgo oxlint --type-aware --deny-warnings .",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "bun test",
+    "test:local": "bun tests/local.ts"
+  },
+  "dependencies": {
+    "effect": "4.1.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261106.1",
+    "@effect/tsgo": "0.67.4",
+    "@types/bun": "1.4.4",
+    "fast-check": "4.10.2",
+    "miniflare": "4.20260730.0",
+    "oxfmt": "0.76.0",
+    "oxlint": "1.91.0",
+    "oxlint-tsgolint": "7.0.2005",
+    "typescript": "7.0.2"
+  }
+}

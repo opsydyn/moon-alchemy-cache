@@ -6,7 +6,10 @@ export class Miniflare {
     script: string
     compatibilityDate: string
     host: string
+    port?: number
     r2Buckets: string[]
+    r2Persist?: string
+    bindings?: Record<string, string>
   })
   readonly ready: Promise<URL>
   dispose(): Promise<void>

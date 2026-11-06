@@ -1,6 +1,6 @@
 # OPSYDYN Moon Cache implementation plan
 
-**Status** — Phase 0 local evidence is recorded in [verification.md](verification.md). Phase 1A is the next slice. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification. This plan ends Phase 1 at the local MVP and scopes Domain separately.
+**Status** — Phase 0 and Phase 1A passed locally. [Verification](verification.md#phase-1a--production-worker-and-moon-restore) records the commands and remaining gates. Phase 1B covers the shared adapter contract, recovery and security cases, and the packed consumer. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
 
 ## Change contract
 

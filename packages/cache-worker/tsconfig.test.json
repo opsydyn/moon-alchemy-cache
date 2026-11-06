@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["bun"],
+    "paths": { "miniflare": ["../../experiments/phase-0/vendor/miniflare.d.ts"] }
+  },
+  "include": ["tests/**/*.ts"]
+}

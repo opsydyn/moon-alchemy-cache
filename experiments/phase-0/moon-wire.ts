@@ -1,8 +1,9 @@
-import { spawnSync } from "node:child_process"
 import { createHash, randomBytes } from "node:crypto"
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises"
+import { mkdtemp, readFile, rm, stat } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+
+import { createCheckouts, runCommand, runMoon } from "../moon-fixture"
 
 const instance = "moon-cache-probe"
 const credential = randomBytes(32).toString("hex")
@@ -85,134 +86,15 @@ const server = Bun.serve({
 const root = await mkdtemp(join(tmpdir(), "moon-cache-wire-"))
 const selected = process.argv[2] ?? "moon"
 const moon = selected.includes("/") ? resolve(selected) : selected
-const allowedEnvironment = ["PATH", "HOME", "TMPDIR", "SYSTEMROOT"]
-const inherited = Object.fromEntries(
-  allowedEnvironment.flatMap((key) => {
-    const value = process.env[key]
-    return value === undefined ? [] : [[key, value]]
-  }),
-)
-
-const command = (cwd: string, executable: string, args: string[], env = inherited) => {
-  const child = spawnSync(executable, args, { cwd, env, encoding: "utf8" })
-  if (child.error || child.status !== 0) {
-    const message = (child.error?.message ?? child.stderr + child.stdout).replaceAll(
-      credential,
-      "[redacted]",
-    )
-    throw new Error(`${executable} failed in ${cwd}: ${message}`)
-  }
-  return child.stdout.trim()
-}
-
-const run = async (cwd: string, writer: boolean) => {
-  const child = Bun.spawn([moon, "run", "app:build"], {
-    cwd,
-    env: { ...inherited, ...(writer ? { CI: "true" } : {}), MOON_PROBE_TOKEN: credential },
-    stdout: "pipe",
-    stderr: "pipe",
-  })
-  const [exitCode, stdout, stderr] = await Promise.all([
-    child.exited,
-    new Response(child.stdout).text(),
-    new Response(child.stderr).text(),
-  ])
-  const logs = (stdout + stderr).replaceAll(credential, "[redacted]")
-  if (exitCode !== 0) throw new Error(`Moon failed in ${cwd}: ${logs}`)
-  return logs
-}
-
-const checkouts = async (source: string) => {
-  const app = join(source, "packages", "app")
-  const shared = join(source, "packages", "shared")
-  await mkdir(join(source, ".moon"), { recursive: true })
-  await mkdir(app, { recursive: true })
-  await mkdir(shared, { recursive: true })
-  await writeFile(
-    join(source, ".gitignore"),
-    ".moon/cache/\n.moon/docker/\nnode_modules/\nresult.txt\n",
-  )
-  await writeFile(
-    join(source, "package.json"),
-    JSON.stringify({
-      name: "moon-cache-fixture",
-      private: true,
-      workspaces: ["packages/*"],
-    }),
-  )
-  await writeFile(
-    join(app, "package.json"),
-    JSON.stringify({
-      name: "@fixture/app",
-      private: true,
-      dependencies: { "@fixture/shared": "workspace:*" },
-    }),
-  )
-  await writeFile(
-    join(shared, "package.json"),
-    JSON.stringify({
-      name: "@fixture/shared",
-      private: true,
-      exports: "./index.ts",
-    }),
-  )
-  await writeFile(
-    join(shared, "index.ts"),
-    'export const output = "synthetic Bun workspace output\\n"\n',
-  )
-  await writeFile(
-    join(app, "build.ts"),
-    'import { output } from "@fixture/shared"\n\nawait Bun.write("result.txt", output)\nawait Bun.write("../../../execution-marker", "executed")\n',
-  )
-  await writeFile(
-    join(source, ".moon", "workspace.yml"),
-    `projects:\n  app: packages/app\n  shared: packages/shared\nremote:\n  api: http\n  host: '${server.url.origin}'\n  auth:\n    token: MOON_PROBE_TOKEN\n  cache:\n    instanceName: ${instance}\n    localReadOnly: true\n    verifyIntegrity: true\n    retryCount: 1\n`,
-  )
-  await writeFile(
-    join(app, "moon.yml"),
-    "dependsOn: [shared]\ntasks:\n  build:\n    command: bun build.ts\n    inputs:\n      - build.ts\n      - /packages/shared/index.ts\n    outputs:\n      - result.txt\n",
-  )
-  command(source, process.execPath, ["install", "--offline", "--ignore-scripts"])
-  command(source, "git", ["init", "-q", "-b", "master"])
-  command(source, "git", ["add", "."])
-  command(source, "git", [
-    "-c",
-    "user.name=Moon Probe",
-    "-c",
-    "user.email=probe@example.invalid",
-    "-c",
-    "commit.gpgsign=false",
-    "commit",
-    "-qm",
-    "Synthetic Moon fixture",
-  ])
-
-  const writerParent = join(root, "writer")
-  const readerParent = join(root, "reader")
-  await mkdir(writerParent)
-  await mkdir(readerParent)
-  command(root, "git", ["clone", "-q", source, join(writerParent, "fixture")])
-  command(root, "git", ["clone", "-q", source, join(readerParent, "fixture")])
-  for (const checkout of [writerParent, readerParent]) {
-    command(join(checkout, "fixture"), process.execPath, [
-      "install",
-      "--frozen-lockfile",
-      "--offline",
-      "--ignore-scripts",
-    ])
-  }
-  return { writerParent, readerParent }
-}
-
 try {
-  const version = command(root, moon, ["--version"])
-  const { writerParent, readerParent } = await checkouts(join(root, "source"))
+  const version = runCommand(root, moon, ["--version"])
+  const { writerParent, readerParent } = await createCheckouts(root, server.url, instance)
   const writer = join(writerParent, "fixture")
   const reader = join(readerParent, "fixture")
-  const writeLog = await run(writer, true)
+  const writeLog = await runMoon(moon, writer, credential, true)
   const writes = transcript.splice(0)
   failNextCasRead = true
-  const readLog = await run(reader, false)
+  const readLog = await runMoon(moon, reader, credential, false)
   const reads = transcript.splice(0)
   const produced = await readFile(join(writer, "packages", "app", "result.txt"))
   const restored = await readFile(join(reader, "packages", "app", "result.txt"))

@@ -44,3 +44,21 @@ Writer action hash began `dad1b86c`. The reader reported the same hash. The loop
 The real Moon probe used a bounded loopback recorder with ephemeral storage. The R2 and Alchemy probes independently exercised local Worker and simulated R2 bindings. Real Moon restore against the production Worker and persistent R2, the full storage contracts, the packed consumer build, and hosted provisioning and acceptance are pending. Runtime resource limits and hosted expiry cannot be inferred from these local probes.
 
 **Final recommendation — `needs follow-up`.** Use the local evidence to start Phase 1A.
+
+## Phase 1A — Production Worker and Moon restore
+
+- **result** — `complete`
+- **claim** — The production cache Worker restored real Moon build outputs across clean Bun workspace checkouts with persisted local R2 data.
+- **evidence** — Bun 1.4.4, Moon 2.6.5, TypeScript 7.0.2, Effect 4.1.2, Miniflare 4.20260730.0, and workerd 1.20260730.1. The HTTP contract went red with `501` at the unauthenticated-read assertion before the Worker was implemented.
+- **remaining uncertainty** — Phase 1B recovery and security cases, shared storage-adapter contract, packed Alchemy consumer, and hosted behaviour.
+- **next** — Qualify those failure and package paths before the local MVP claim.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run moon run cacheWorker:formatCheck cacheWorker:lint cacheWorker:typecheck cacheWorker:test phase0:lint phase0:typecheck
+bun run moon run cacheWorker:testLocal phase0:probeMoon
+```
+
+`cacheWorker:testLocal` starts workerd on loopback and uses a temporary, disk-backed R2 simulation. It verifies unauthorized reads, repository scope, read-only write rejection, AC overwrite, empty CAS, checksum rejection before and after a valid write, HEAD, cache headers, unsupported encoding, and restart persistence. A real Moon writer ran the task, then a clean reader using the read credential restored the exact bytes after restart without creating an execution marker. Changing the shared workspace source caused a build. A second clean reader restored the changed bytes. The original Phase 0 wire recorder passed again using the extracted fixture.
+
+The property suite exercises canonical paths, ambiguous path rejection, and repository and kind separation. An injected store failure verifies that authentication precedes storage and that a storage outage returns `503` instead of `404`. Formatting, type-aware lint, strict Worker and test type checking, and the frozen install passed.
