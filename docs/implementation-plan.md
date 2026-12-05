@@ -1,6 +1,6 @@
 # OPSYDYN Moon Cache implementation plan
 
-**Status** — Phase 0, Phase 1A, and Phase 1B passed locally, including the packed consumer. Phase 1C has local docs, operations, a threat model, and a credential-free GitHub Actions workflow. Benchmarks and a GitHub-hosted run of that workflow are still open. [Verification](verification.md#phase-1c--local-docs-and-credential-free-checks) records the commands. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
+**Status** — Phase 0, Phase 1A, and Phase 1B passed locally, including the packed consumer. Phase 1C has local docs, operations, a threat model, a credential-free workflow, and a synthetic-fixture benchmark. A GitHub-hosted run of that workflow is still open. [Verification](verification.md#phase-1c--local-docs-and-credential-free-checks) records the commands. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
 
 ## Change contract
 

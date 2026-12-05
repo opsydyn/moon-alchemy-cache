@@ -41,4 +41,6 @@ A consumer's protected CI job exports the write token and runs Moon with `CI=tru
 
 ## Measurements
 
-Cold, local-cache, and remote-cache timings are not measured yet. [docs/verification.md](verification.md) records that gap. Do not quote a savings figure from this repository.
+`bun run moon run cacheWorker:benchmark` runs the synthetic fixture three times against the local Worker. The raw exchanges are in [benchmark.json](benchmark.json). The fixture writes 31 bytes of output. These times do not predict a real repository.
+
+On 5 December 2026 at 15:32 GMT, Moon's pipeline time was 163ms, 78ms, and 73ms for the cold build, 24ms, 26ms, and 24ms for the second run in the same checkout, and 28ms, 29ms, and 26ms for a fresh checkout restored from the Worker. The second run sent only `GET /status`. The restore sent `GET /status`, then read 406 AC bytes and 31 CAS bytes. The cold build uploaded 31, 386, and 406 bytes. The HTTP times are from a loopback proxy in front of the Worker, not from hosted R2.

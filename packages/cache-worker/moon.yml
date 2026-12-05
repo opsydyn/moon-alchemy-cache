@@ -11,3 +11,7 @@ tasks:
     command: bun run test:local
     options:
       cache: false
+  benchmark:
+    command: bun run benchmark
+    options:
+      cache: false

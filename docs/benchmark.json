@@ -1,0 +1,305 @@
+{
+  "measuredAt": "2026-12-05T15:32:28.103Z",
+  "bun": "1.4.4",
+  "moon": "2.6.5",
+  "runs": [
+    {
+      "run": 1,
+      "cold": {
+        "mode": "executed",
+        "exitCode": 0,
+        "task": "app:build (129ms, dad1b86c)",
+        "moonTime": "163ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 5
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 404,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/cas/64ea2c64a173f66014c337d026a970c1987d221293e02d519ac6025636dd6d29",
+            "status": 201,
+            "requestBytes": 31,
+            "responseBytes": 0,
+            "durationMs": 16
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/cas/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 201,
+            "requestBytes": 386,
+            "responseBytes": 0,
+            "durationMs": 15
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 201,
+            "requestBytes": 406,
+            "responseBytes": 0,
+            "durationMs": 2
+          }
+        ]
+      },
+      "local": {
+        "mode": "local",
+        "exitCode": 0,
+        "task": "app:build (cached, dad1b86c)",
+        "moonTime": "24ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "remote": {
+        "mode": "remote",
+        "exitCode": 0,
+        "task": "app:build (cached from remote, 4ms, dad1b86c)",
+        "moonTime": "28ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 406,
+            "durationMs": 2
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/cas/64ea2c64a173f66014c337d026a970c1987d221293e02d519ac6025636dd6d29",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 31,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "cold": {
+        "mode": "executed",
+        "exitCode": 0,
+        "task": "app:build (48ms, dad1b86c)",
+        "moonTime": "78ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 404,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/cas/64ea2c64a173f66014c337d026a970c1987d221293e02d519ac6025636dd6d29",
+            "status": 201,
+            "requestBytes": 31,
+            "responseBytes": 0,
+            "durationMs": 2
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/cas/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 201,
+            "requestBytes": 386,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 201,
+            "requestBytes": 406,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "local": {
+        "mode": "local",
+        "exitCode": 0,
+        "task": "app:build (cached, dad1b86c)",
+        "moonTime": "26ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "remote": {
+        "mode": "remote",
+        "exitCode": 0,
+        "task": "app:build (cached from remote, 3ms, dad1b86c)",
+        "moonTime": "29ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 406,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/cas/64ea2c64a173f66014c337d026a970c1987d221293e02d519ac6025636dd6d29",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 31,
+            "durationMs": 2
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "cold": {
+        "mode": "executed",
+        "exitCode": 0,
+        "task": "app:build (47ms, dad1b86c)",
+        "moonTime": "73ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 404,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/cas/64ea2c64a173f66014c337d026a970c1987d221293e02d519ac6025636dd6d29",
+            "status": 201,
+            "requestBytes": 31,
+            "responseBytes": 0,
+            "durationMs": 2
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/cas/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 201,
+            "requestBytes": 386,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 201,
+            "requestBytes": 406,
+            "responseBytes": 0,
+            "durationMs": 2
+          }
+        ]
+      },
+      "local": {
+        "mode": "local",
+        "exitCode": 0,
+        "task": "app:build (cached, dad1b86c)",
+        "moonTime": "24ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "remote": {
+        "mode": "remote",
+        "exitCode": 0,
+        "task": "app:build (cached from remote, 3ms, dad1b86c)",
+        "moonTime": "26ms",
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/ac/dad1b86c1384e1d40720e18cea6153737327f33f0430b97818076e7ecfb56b3b",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 406,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/bench-repo/cas/64ea2c64a173f66014c337d026a970c1987d221293e02d519ac6025636dd6d29",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 31,
+            "durationMs": 1
+          }
+        ]
+      }
+    }
+  ],
+  "note": "HTTP timings are a loopback proxy in front of the local Worker. They are not hosted R2 latencies. moonTime is Moon's own pipeline line."
+}
