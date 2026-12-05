@@ -14,6 +14,7 @@ export type CacheStorePort = {
     key: string,
     artifact: Artifact,
     body: ReadableStream | null,
+    length: number,
   ) => Effect.Effect<void, StorageFailure>
 }
 
@@ -110,7 +111,7 @@ const dispatch = (request: Request) =>
       case "PUT": {
         const length = uploadLength(request)
         if (typeof length !== "number") return yield* Effect.fail(length)
-        yield* store.put(key, target.artifact, request.body)
+        yield* store.put(key, target.artifact, request.body, length)
         return response(201)
       }
       default:

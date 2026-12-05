@@ -19,10 +19,19 @@ export const runCommand = (cwd: string, executable: string, args: string[]) => {
   return child.stdout.trim()
 }
 
-export const runMoon = async (moon: string, cwd: string, credential: string, writer: boolean) => {
+export const runMoonResult = async (
+  moon: string,
+  cwd: string,
+  credential: string | undefined,
+  writer: boolean,
+) => {
   const child = Bun.spawn([moon, "run", "app:build"], {
     cwd,
-    env: { ...inherited, ...(writer ? { CI: "true" } : {}), MOON_PROBE_TOKEN: credential },
+    env: {
+      ...inherited,
+      ...(writer ? { CI: "true" } : {}),
+      ...(credential === undefined ? {} : { MOON_PROBE_TOKEN: credential }),
+    },
     stdout: "pipe",
     stderr: "pipe",
   })
@@ -31,7 +40,17 @@ export const runMoon = async (moon: string, cwd: string, credential: string, wri
     new Response(child.stdout).text(),
     new Response(child.stderr).text(),
   ])
-  const logs = (stdout + stderr).replaceAll(credential, "[redacted]")
+  const raw = stdout + stderr
+  if (credential === undefined) return { exitCode, logs: raw, leaked: false }
+  return {
+    exitCode,
+    logs: raw.replaceAll(credential, "[redacted]"),
+    leaked: raw.includes(credential),
+  }
+}
+
+export const runMoon = async (moon: string, cwd: string, credential: string, writer: boolean) => {
+  const { exitCode, logs } = await runMoonResult(moon, cwd, credential, writer)
   if (exitCode !== 0) throw new Error(`Moon failed in ${cwd}: ${logs}`)
   return logs
 }

@@ -1,0 +1,154 @@
+import assert from "node:assert/strict"
+import { spawn } from "node:child_process"
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+const packageRoot = fileURLToPath(new URL("..", import.meta.url))
+const root = await mkdtemp(join(tmpdir(), "moon-cache-consumer-"))
+const consumer = join(root, "consumer")
+
+const run = (command: string, args: string[], cwd: string) =>
+  new Promise<void>((resolve, reject) => {
+    const child = spawn(command, args, { cwd, stdio: "inherit" })
+    child.on("error", reject)
+    child.on("exit", (code) => {
+      if (code === 0) resolve()
+      else reject(new Error(`${command} ${args.join(" ")} exited ${code}`))
+    })
+  })
+
+const outputOf = (command: string, args: string[], cwd: string) =>
+  new Promise<string>((resolve, reject) => {
+    const child = spawn(command, args, { cwd, stdio: ["ignore", "pipe", "inherit"] })
+    const chunks: Buffer[] = []
+    child.stdout.on("data", (chunk: Buffer) => chunks.push(chunk))
+    child.on("error", reject)
+    child.on("exit", (code) => {
+      if (code === 0) resolve(Buffer.concat(chunks).toString("utf8"))
+      else reject(new Error(`${command} ${args.join(" ")} exited ${code}`))
+    })
+  })
+
+try {
+  await run("bun", ["pm", "pack", "--destination", root], packageRoot)
+  const tarball = (await readdir(root)).find((name) => name.endsWith(".tgz"))
+  assert(tarball, "bun pm pack produced no tarball")
+  const packed = join(root, tarball)
+  const manifestText = await outputOf("tar", ["-xOf", packed, "package/package.json"], root)
+  assert(!manifestText.includes("workspace:"), "the tarball names a workspace dependency")
+
+  await mkdir(consumer)
+  await writeFile(
+    join(consumer, "package.json"),
+    JSON.stringify(
+      {
+        name: "moon-cache-consumer",
+        private: true,
+        type: "module",
+        dependencies: {
+          "@alchemy.run/cloudflare": "2.0.0-beta.85",
+          "@opsydyn/moon-cache": packed,
+          alchemy: "2.0.0-beta.85",
+          effect: "4.1.2",
+        },
+        devDependencies: { "@types/bun": "1.4.4", typescript: "7.0.2" },
+      },
+      null,
+      2,
+    ),
+  )
+  await writeFile(
+    join(consumer, "tsconfig.json"),
+    JSON.stringify(
+      {
+        compilerOptions: {
+          target: "ES2024",
+          module: "preserve",
+          moduleResolution: "bundler",
+          allowImportingTsExtensions: true,
+          strict: true,
+          skipLibCheck: true,
+          noEmit: true,
+          types: ["bun"],
+        },
+        include: ["alchemy.run.ts"],
+      },
+      null,
+      2,
+    ),
+  )
+  await writeFile(
+    join(consumer, "alchemy.run.ts"),
+    `import * as Cloudflare from "@alchemy.run/cloudflare"
+import { MoonCache } from "@opsydyn/moon-cache"
+import * as Alchemy from "alchemy"
+import * as Config from "effect/Config"
+import * as Effect from "effect/Effect"
+
+export default Alchemy.Stack(
+  "MoonCacheConsumer",
+  { providers: Cloudflare.providers(), state: Alchemy.localState() },
+  Effect.gen(function* () {
+    const cache = yield* MoonCache("BuildCache", {
+      instanceName: "opsydyn-moon-cache",
+      retentionDays: 7,
+      readToken: Config.Redacted("MOON_CACHE_READ_TOKEN"),
+      writeToken: Config.Redacted("MOON_CACHE_WRITE_TOKEN"),
+    })
+    return {
+      url: cache.url,
+      instanceName: cache.instanceName,
+      retentionDays: cache.retentionDays,
+      instructions: cache.instructions,
+    }
+  }),
+)
+`,
+  )
+  await writeFile(
+    join(consumer, "bundle.ts"),
+    `import * as Bundle from "alchemy/Bundle"
+import { workerEntry } from "@opsydyn/moon-cache"
+import * as Effect from "effect/Effect"
+import assert from "node:assert/strict"
+
+const output = await Effect.runPromise(
+  Bundle.build({ input: workerEntry, platform: "neutral" }),
+)
+const bundled = output.files.map((file) => String(file.content)).join("\\n")
+assert(bundled.includes("10037"), "the bundle is not the production Worker")
+assert(!bundled.includes("MOON_CACHE_READ_TOKEN"))
+assert(!bundled.includes("MOON_CACHE_WRITE_TOKEN"))
+console.log(\`bundled \${output.files.length}\`)
+`,
+  )
+
+  await run("bun", ["install", "--ignore-scripts"], consumer)
+
+  const installed = JSON.parse(
+    await readFile(join(consumer, "node_modules/@opsydyn/moon-cache/package.json"), "utf8"),
+  ) as { dependencies?: Record<string, string>; exports?: { "."?: string } }
+  assert.equal(installed.exports?.["."], "./src/index.ts")
+  for (const specifier of Object.values(installed.dependencies ?? {})) {
+    assert(!specifier.startsWith("workspace:"), specifier)
+  }
+
+  const listed = await outputOf("find", ["node_modules", "-name", "package.json"], consumer)
+  const versions = new Set<string>()
+  for (const path of listed.split("\n").filter((line) => line.endsWith("/effect/package.json"))) {
+    const manifest = JSON.parse(await readFile(join(consumer, path), "utf8")) as {
+      version: string
+    }
+    versions.add(manifest.version)
+  }
+  assert.deepEqual([...versions].sort(), ["4.1.2"])
+
+  await run("bunx", ["tsc", "--noEmit", "-p", "tsconfig.json"], consumer)
+  const bundled = await outputOf("bun", ["bundle.ts"], consumer)
+  assert(bundled.includes("bundled "), bundled)
+  console.log("Packed consumer typechecked and bundled the production Worker.")
+} finally {
+  await rm(root, { recursive: true, force: true })
+}

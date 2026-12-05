@@ -1,3 +1,4 @@
 projects:
   phase0: experiments/phase-0
   cacheWorker: packages/cache-worker
+  cartridge: packages/cartridge

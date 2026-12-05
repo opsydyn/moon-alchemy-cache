@@ -31,3 +31,25 @@ The Effect 4 core uses a typed storage port and credential verifier, supplied as
 Each deployment binds one canonical instance and separate lowercase, 32-byte hexadecimal read and write secrets. The Worker compares both configured credentials using Cloudflare's timing-safe comparison. Missing, invalid, or duplicate secret configuration fails closed. Authenticated `/status` returns `204`. Other requests use the canonical instance and derive storage keys from the authenticated principal. Artifact responses use `Cache-Control: private, no-store`.
 
 The simulated native R2 binding reported a bad SHA-256 as error code `10037`, which the adapter maps to `422`. Other R2 failures map to `503` without returning vendor error text. Verify the hosted binding exposes the same error form during hosted acceptance. [Cloudflare R2 error codes](https://developers.cloudflare.com/r2/api/error-codes/)
+
+## Cartridge package
+
+**Status** — Accepted for the local packed-consumer gate. Publishing and hosted deployment remain unauthorized.
+
+`@opsydyn/moon-cache` lives in `packages/cartridge`. This slice does not split the Worker into separate protocol, core, and storage packages. `prepack` copies `worker.ts`, `cache.ts`, and `protocol.ts` into the tarball, and the pack script fails if one of those files gains a local import that is not shipped.
+
+`MoonCache` declares a private R2 bucket, one age lifecycle rule, and the production Worker at compatibility date `2026-08-06`. Read and write tokens are `Config.Redacted` bindings, so the stack definition does not receive token values. An invalid instance name or retention dies before a bucket or Worker is created. Retention defaults to seven days. `forceDestroy` stays unset, so destroying a non-empty bucket fails until an operator opts in. The 8 MiB cap stays the Worker constant. The cartridge does not accept a separate cap that the Worker would ignore.
+
+The cartridge and the outside consumer typecheck with `skipLibCheck`. Alchemy 2.0.0-beta.85 declarations reference Node and Cloudflare globals they do not ship. The cartridge's own TypeScript stays in the compilation. Alchemy's bun entry imports `@effect/platform-node` and `@effect/platform-bun`, so the cartridge depends on those packages at 4.1.2 alongside `effect` 4.1.2.
+
+## Phase 1B storage contract and ingress
+
+**Status** — Accepted for the local MVP. The packed cartridge and hosted acceptance remain open.
+
+The storage port's `put` now receives the validated upload length. The R2 adapter ignores it because the runtime frames the request stream. The memory store reads exactly that many bytes, verifies SHA-256 for CAS, and only then makes the object readable. It accepts a fault hook for the read, write, and publish steps. It lives beside the Worker in `packages/cache-worker` until the cartridge slice sets the package boundaries.
+
+One behavioural contract runs against both adapters through the cache request handler: in process for memory, and over loopback HTTP for the production Worker with local R2. Driving the handler keeps a single suite for both adapters and covers status mapping at the same time. Expected digests come from `node:crypto`. The suite salts its data on each run, so it can repeat against a bucket that keeps earlier objects.
+
+Raw request lines showed that the local runtime rewrites a backslash to a slash, drops a fragment, and answers an absolute-form request target with its own `500` before the Worker runs. Dot segments, encoded separators, double encoding, null bytes, duplicate slashes, uppercase keys, and query strings reach the Worker and return `400`, or name another instance and return `403`. Isolation rests on deriving the storage key from the authenticated principal, so no spelling needs to be recognised as hostile. Check the hosted edge's normalization during hosted acceptance.
+
+Moon 2.6.5 treats a readable AC entry whose CAS blobs are missing or corrupt as a miss. It rebuilds, exits zero, and does not report a remote restore. A separate AC and CAS expiry therefore costs a rebuild and needs no retention workaround. With no credential in the environment, Moon sends one anonymous `GET /status` and no cache traffic. A read credential in a CI-marked run gets `403` on upload, and the build still succeeds.

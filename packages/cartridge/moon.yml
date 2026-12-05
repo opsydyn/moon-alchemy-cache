@@ -1,0 +1,13 @@
+tasks:
+  formatCheck:
+    command: bun run format:check
+  lint:
+    command: bun run lint
+  typecheck:
+    command: bun run typecheck
+  test:
+    command: bun run test
+  packCheck:
+    command: bun run pack:check
+    options:
+      cache: false

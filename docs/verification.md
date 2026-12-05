@@ -62,3 +62,49 @@ bun run moon run cacheWorker:testLocal phase0:probeMoon
 `cacheWorker:testLocal` starts workerd on loopback and uses a temporary, disk-backed R2 simulation. It verifies unauthorized reads, repository scope, read-only write rejection, AC overwrite, empty CAS, checksum rejection before and after a valid write, HEAD, cache headers, unsupported encoding, and restart persistence. A real Moon writer ran the task, then a clean reader using the read credential restored the exact bytes after restart without creating an execution marker. Changing the shared workspace source caused a build. A second clean reader restored the changed bytes. The original Phase 0 wire recorder passed again using the extracted fixture.
 
 The property suite exercises canonical paths, ambiguous path rejection, and repository and kind separation. An injected store failure verifies that authentication precedes storage and that a storage outage returns `503` instead of `404`. Formatting, type-aware lint, strict Worker and test type checking, and the frozen install passed.
+
+## Phase 1B — Storage contract, ingress security, and Moon recovery
+
+- **result** — `partial`
+- **claim** — The memory store and the production Worker with local R2 pass one storage contract. Repository isolation, credential scope, and anonymous responses hold at HTTP ingress. Real Moon rebuilds when cached blobs are missing or corrupt.
+- **evidence** — Bun 1.4.4, Moon 2.6.5, TypeScript 7.0.2, Effect 4.1.2, fast-check 4.10.2, Miniflare 4.20260730.0. All ten tasks below passed on the host in one run.
+- **remaining uncertainty** — Hosted R2 error forms, edge path normalization, lifecycle expiry, and resource limits are untested. Moon's behaviour with an artifact above the 8 MiB cap is unobserved. Storage faults are injected in the memory store only.
+- **next** — Close Phase 1C. The packed consumer record is below.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run moon run cacheWorker:formatCheck cacheWorker:lint cacheWorker:typecheck cacheWorker:test phase0:formatCheck phase0:lint phase0:typecheck
+bun run moon run cacheWorker:testLocal phase0:probeMoon phase0:probeR2
+```
+
+Run `testLocal` through Moon or `bun run`, so the pinned Moon 2.6.5 precedes any global install on `PATH`.
+
+| Check | Evidence |
+| --- | --- |
+| Shared contract, `tests/contract.ts` | Runs in `cacheWorker:test` against the memory store and in `cacheWorker:testLocal` against workerd with disk-backed R2. Properties cover byte preservation, CAS idempotence and immutability, rejection of flipped, truncated, and extended bodies, opaque AC overwrite, AC and CAS separation, and operation sequences checked against a model. Fixed cases cover the empty object, concurrent valid and invalid writers on absent and existing keys, read and write scope, a path naming another instance, unknown length, unsupported encoding, interrupted uploads, and the cap at exactly 8 MiB and one byte above. fast-check prints the seed on failure. |
+| Fault injection, `tests/memory.test.ts` | A storage failure before the write, after verification, and on read returns `503` with an empty body. It publishes nothing and keeps an earlier object. A body shorter or longer than its declared length is not published. |
+| Cross-repository access | A second Worker seeded and read a CAS and an AC object for `other-repo` in the same bucket. The first repository's read and write credentials received `403` on GET, HEAD, and PUT for those paths, and `404` for the same digest in their own namespace. The other repository's credentials received `401`. |
+| Path spellings | 26 spellings for each of AC and CAS, sent verbatim over a socket with GET, HEAD, and a PUT carrying the other repository's exact bytes: 156 requests. 90 returned `400`, 60 returned `403`, and 6 absolute-form targets returned the runtime's own `500`. None succeeded. Afterwards the bucket held exactly the two seeded `other-repo` objects with their original bytes. |
+| Anonymous probe | GET, HEAD, and PUT with no credential, another repository's credential, a malformed token, and an overlong token returned `401` with identical headers and body for a stored and an absent key. |
+| Secret handling | No read or write credential appeared in about 1,500 recorded responses, in the runtime's stdout and stderr, or in Moon's output. The Worker writes no logs yet, so repeat this once request logging exists. |
+| Moon restore | As in Phase 1A: fill, Worker restart, restore in a clean checkout with the read credential, then a changed input. |
+| Moon with a read credential in CI | The task ran, exited zero, and stored nothing. |
+| Moon recovery | With the AC entry kept and both CAS blobs deleted, then replaced by equal-length wrong bytes, a clean reader rebuilt, produced the correct output, exited zero, and did not report a remote restore. |
+| Moon without a credential | The build ran and exited zero. A recorder saw one anonymous `GET /status` and nothing else. |
+
+Three deliberate defects confirmed that the suite can fail. Skipping the digest check in the memory store failed the contract on the first property run. Dropping the `sha256` option in the R2 adapter failed the contract against workerd. Removing the instance check in the core failed the ingress security stage. That last defect passed the unit tests at the time, so the shared contract gained a cross-instance case. Each change was reverted.
+
+## Packed consumer
+
+- **result** — `complete`
+- **claim** — A tarball of `@opsydyn/moon-cache` installs in a directory outside this repository, typechecks an Alchemy stack, and bundles the production Worker.
+- **evidence** — Bun 1.4.4, TypeScript 7.0.2, Effect 4.1.2, Alchemy 2.0.0-beta.85. The consumer directory was under the system temp directory, not a workspace member.
+- **remaining uncertainty** — The packed Worker has not been started with `alchemy dev`, and the lifecycle rule has not been observed on hosted R2. The package has not been published.
+- **next** — Keep publishing and deployment behind an explicit approval. Phase 1C covers the remaining local MVP docs.
+
+```sh
+bun install --frozen-lockfile --ignore-scripts
+bun run moon run cartridge:formatCheck cartridge:lint cartridge:typecheck cartridge:test cartridge:packCheck
+```
+
+`cartridge:packCheck` packs `@opsydyn/moon-cache`, installs that tarball into a fresh directory, and rejects any `workspace:` dependency. The consumer's TypeScript check includes the cartridge source. Its Effect installs resolve to 4.1.2 only. Alchemy Bundle then emits the staged Worker, and the bundle contains the bad-digest code `10037` and neither token binding name. The consumer typecheck uses `skipLibCheck` for the reason in [decisions.md](decisions.md#cartridge-package).

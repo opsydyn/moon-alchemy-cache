@@ -1,6 +1,6 @@
 # OPSYDYN Moon Cache implementation plan
 
-**Status** — Phase 0 and Phase 1A passed locally. [Verification](verification.md#phase-1a--production-worker-and-moon-restore) records the commands and remaining gates. Phase 1B covers the shared adapter contract, recovery and security cases, and the packed consumer. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
+**Status** — Phase 0 and Phase 1A passed locally. Phase 1B's shared adapter contract, security cases, Moon recovery cases, and packed consumer build passed locally. [Verification](verification.md#phase-1b--storage-contract-ingress-security-and-moon-recovery) records the commands and remaining gates. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
 
 ## Change contract
 
