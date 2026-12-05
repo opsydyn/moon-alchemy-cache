@@ -4,5 +4,7 @@ node_modules/
 .tooling-*/
 .wrangler/
 dist/
+build/
+.pilot-ran
 .env*
 .dev.vars*

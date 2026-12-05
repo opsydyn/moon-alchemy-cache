@@ -5,5 +5,5 @@
     "types": ["bun"],
     "paths": { "miniflare": ["../../experiments/phase-0/vendor/miniflare.d.ts"] }
   },
-  "include": ["tests/**/*.ts"]
+  "include": ["tests/**/*.ts", "scripts/**/*.ts"]
 }

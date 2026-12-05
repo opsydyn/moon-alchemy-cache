@@ -1,0 +1,315 @@
+{
+  "measuredAt": "2026-12-05T17:13:17.362Z",
+  "bun": "1.4.4",
+  "moon": "2.6.5",
+  "task": "cacheWorker:bundle",
+  "runs": [
+    {
+      "run": 1,
+      "cold": {
+        "mode": "executed",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (55ms, c0b4f30c)",
+        "moonTime": "84ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 404,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/cas/7e59dde9cba8ba7a0d2a9a8fb541646ef872896c56cd642a5038267fb411ea90",
+            "status": 201,
+            "requestBytes": 90666,
+            "responseBytes": 0,
+            "durationMs": 14
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/cas/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 201,
+            "requestBytes": 746,
+            "responseBytes": 0,
+            "durationMs": 13
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 201,
+            "requestBytes": 423,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "local": {
+        "mode": "local",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (cached, c0b4f30c)",
+        "moonTime": "22ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "remote": {
+        "mode": "remote",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (cached from remote, 3ms, c0b4f30c)",
+        "moonTime": "27ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 423,
+            "durationMs": 2
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/cas/7e59dde9cba8ba7a0d2a9a8fb541646ef872896c56cd642a5038267fb411ea90",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 90666,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "run": 2,
+      "cold": {
+        "mode": "executed",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (55ms, c0b4f30c)",
+        "moonTime": "87ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 404,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/cas/7e59dde9cba8ba7a0d2a9a8fb541646ef872896c56cd642a5038267fb411ea90",
+            "status": 201,
+            "requestBytes": 90666,
+            "responseBytes": 0,
+            "durationMs": 2
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/cas/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 201,
+            "requestBytes": 746,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 201,
+            "requestBytes": 423,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "local": {
+        "mode": "local",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (cached, c0b4f30c)",
+        "moonTime": "25ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "remote": {
+        "mode": "remote",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (cached from remote, 2ms, c0b4f30c)",
+        "moonTime": "27ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 423,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/cas/7e59dde9cba8ba7a0d2a9a8fb541646ef872896c56cd642a5038267fb411ea90",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 90666,
+            "durationMs": 1
+          }
+        ]
+      }
+    },
+    {
+      "run": 3,
+      "cold": {
+        "mode": "executed",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (79ms, c0b4f30c)",
+        "moonTime": "127ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 404,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/cas/7e59dde9cba8ba7a0d2a9a8fb541646ef872896c56cd642a5038267fb411ea90",
+            "status": 201,
+            "requestBytes": 90666,
+            "responseBytes": 0,
+            "durationMs": 3
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/cas/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 201,
+            "requestBytes": 746,
+            "responseBytes": 0,
+            "durationMs": 4
+          },
+          {
+            "method": "PUT",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 201,
+            "requestBytes": 423,
+            "responseBytes": 0,
+            "durationMs": 2
+          }
+        ]
+      },
+      "local": {
+        "mode": "local",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (cached, c0b4f30c)",
+        "moonTime": "27ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          }
+        ]
+      },
+      "remote": {
+        "mode": "remote",
+        "exitCode": 0,
+        "task": "cacheWorker:bundle (cached from remote, 2ms, c0b4f30c)",
+        "moonTime": "30ms",
+        "outputBytes": 90666,
+        "http": [
+          {
+            "method": "GET",
+            "path": "/status",
+            "status": 204,
+            "requestBytes": 0,
+            "responseBytes": 0,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/ac/c0b4f30c1fadc2196c15269b719d0eb920d64d6f87b02650f2935d6a0c7eb21b",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 423,
+            "durationMs": 1
+          },
+          {
+            "method": "GET",
+            "path": "/moon-cache/cas/7e59dde9cba8ba7a0d2a9a8fb541646ef872896c56cd642a5038267fb411ea90",
+            "status": 200,
+            "requestBytes": 0,
+            "responseBytes": 90666,
+            "durationMs": 1
+          }
+        ]
+      }
+    }
+  ],
+  "note": "The task bundles this repository's Worker. HTTP timings are a loopback proxy, not hosted R2. moonTime is Moon's own pipeline line."
+}

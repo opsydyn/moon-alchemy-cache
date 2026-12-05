@@ -15,3 +15,14 @@ tasks:
     command: bun run benchmark
     options:
       cache: false
+  bundle:
+    command: bun scripts/bundle.ts
+    inputs:
+      - src/**/*.ts
+      - scripts/bundle.ts
+    outputs:
+      - build/worker.js
+  pilot:
+    command: bun run pilot
+    options:
+      cache: false

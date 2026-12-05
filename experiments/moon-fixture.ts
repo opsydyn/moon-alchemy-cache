@@ -24,8 +24,9 @@ export const runMoonResult = async (
   cwd: string,
   credential: string | undefined,
   writer: boolean,
+  task = "app:build",
 ) => {
-  const child = Bun.spawn([moon, "run", "app:build"], {
+  const child = Bun.spawn([moon, "run", task], {
     cwd,
     env: {
       ...inherited,
