@@ -31,23 +31,28 @@ const workerStream = (body: ReadableStream | null): WorkerStream | null =>
 
 const webStream = (body: WorkerStream): ReadableStream => body as WorkerStream & ReadableStream
 
-const makeStore = (bucket: R2Bucket): CacheStorePort => ({
+type Measure = <A>(operation: () => Promise<A>) => Promise<A>
+
+const makeStore = (bucket: R2Bucket, measure: Measure): CacheStorePort => ({
   get: (key) =>
     Effect.tryPromise({
       try: async () => {
-        const entry = await bucket.get(key)
+        const entry = await measure(() => bucket.get(key))
         return entry === null ? null : { body: webStream(entry.body), size: entry.size }
       },
       catch: storeUnavailable,
     }),
-  head: (key) => Effect.tryPromise({ try: () => bucket.head(key), catch: storeUnavailable }),
+  head: (key) =>
+    Effect.tryPromise({ try: () => measure(() => bucket.head(key)), catch: storeUnavailable }),
   put: (key, artifact, body) =>
     Effect.tryPromise({
       try: async () => {
-        const result = await bucket.put(
-          key,
-          workerStream(body),
-          artifact.kind === "cas" ? { sha256: artifact.digest } : undefined,
+        const result = await measure(() =>
+          bucket.put(
+            key,
+            workerStream(body),
+            artifact.kind === "cas" ? { sha256: artifact.digest } : undefined,
+          ),
         )
         if (result === null) throw new Error("R2 did not publish the object")
       },
@@ -109,7 +114,21 @@ const classified = (url: string): { instance: string | null; kind: AccessKind | 
 export default {
   fetch(request: Request, bindings: Bindings): Promise<Response> {
     const started = performance.now()
+    let storageMs = 0
+    const measure: Measure = async (operation) => {
+      const before = performance.now()
+      try {
+        return await operation()
+      } finally {
+        storageMs = Math.max(0, Math.round(performance.now() - before))
+      }
+    }
     const finish = (response: Response) => {
+      const durationMs = Math.max(storageMs, Math.round(performance.now() - started))
+      // GET measures time to headers, PUT includes consuming the request stream.
+      if (response.ok || response.status === 404) {
+        response.headers.set("server-timing", `storage;dur=${storageMs}, worker;dur=${durationMs}`)
+      }
       const target = classified(request.url)
       // One console line is the local access log. It has no header, token, digest, or body.
       console.log(
@@ -125,7 +144,8 @@ export default {
             request.headers.get("content-length"),
             response.headers.get("content-length"),
           ),
-          durationMs: Math.max(0, Math.round(performance.now() - started)),
+          durationMs,
+          storageMs,
           outcome: outcomeFor(request.method, response.status),
         }),
       )
@@ -134,7 +154,10 @@ export default {
 
     const credentials = makeCredentials(bindings)
     if (!credentials || !bindings.CACHE) return Promise.resolve(finish(unavailable()))
-    const services = Layer.merge(credentials, Layer.succeed(CacheStore, makeStore(bindings.CACHE)))
+    const services = Layer.merge(
+      credentials,
+      Layer.succeed(CacheStore, makeStore(bindings.CACHE, measure)),
+    )
     return Effect.runPromise(Effect.provide(handle(request), services))
       .then(finish)
       .catch(() => finish(unavailable()))

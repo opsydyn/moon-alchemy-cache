@@ -1,6 +1,6 @@
 export type AccessKind = "ac" | "cas" | "status"
 
-export type AccessOutcome = "read" | "miss" | "write" | "integrity" | "error"
+export type AccessOutcome = "health" | "read" | "miss" | "write" | "integrity" | "error"
 
 export type AccessEvent = {
   requestId: string
@@ -10,6 +10,7 @@ export type AccessEvent = {
   status: number
   bytes: number
   durationMs: number
+  storageMs: number
   outcome: AccessOutcome
 }
 
@@ -20,6 +21,7 @@ const digits = (value: string | null): number => {
 }
 
 export const outcomeFor = (method: string, status: number): AccessOutcome => {
+  if (status === 204) return "health"
   if (status === 422) return "integrity"
   if (method === "PUT" && status === 201) return "write"
   if ((method === "GET" || method === "HEAD") && status === 200) return "read"

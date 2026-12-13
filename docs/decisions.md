@@ -69,3 +69,7 @@ The handoff names running totals. A counter kept on the isolate would reset when
 ## Alchemy beta.88 and sampled diagnostics
 
 The workspace uses Alchemy and its Cloudflare provider at 2.0.0-beta.88 with Effect and both platform packages at 4.2.1. Keep the beta.85 consumer test until that peer pair is retired. Use optional Worker log sampling so operators can estimate request costs without adding storage operations or changing the artifact path. Traces remain outside this option.
+
+## Storage timing
+
+Keep timing state local to the request. Return only elapsed durations on authenticated successes and misses. Keep large request bodies streaming directly to R2, with the same digest, length and publication checks.

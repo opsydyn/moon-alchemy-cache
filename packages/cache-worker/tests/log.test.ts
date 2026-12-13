@@ -11,10 +11,12 @@ const event = (status: number, method = "GET"): AccessEvent => ({
   status,
   bytes: byteCount(method, status, "11", "11"),
   durationMs: 4,
+  storageMs: 3,
   outcome: outcomeFor(method, status),
 })
 
 test("each response maps to one cache outcome", () => {
+  expect(outcomeFor("GET", 204)).toBe("health")
   expect(outcomeFor("GET", 200)).toBe("read")
   expect(outcomeFor("HEAD", 200)).toBe("read")
   expect(outcomeFor("GET", 404)).toBe("miss")
@@ -41,6 +43,7 @@ test("an access line names the request and omits the credential and the object k
     "outcome",
     "requestId",
     "status",
+    "storageMs",
   ])
   expect(parsed).toEqual({
     requestId: "5b0b8f0e-1c3a-4d2e-9f7a-6c5d4e3f2a1b",
@@ -50,6 +53,7 @@ test("an access line names the request and omits the credential and the object k
     status: 201,
     bytes: 11,
     durationMs: 4,
+    storageMs: 3,
     outcome: "write",
   })
   expect(line.includes(token)).toBe(false)

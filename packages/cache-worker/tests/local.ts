@@ -144,7 +144,9 @@ try {
   stage("ingress security")
   // /status needs a credential and exposes nothing else.
   assert.equal((await cache.call({ method: "GET", path: "/status", token: readToken })).status, 204)
-  assert.equal((await cache.call({ method: "GET", path: "/status" })).status, 401)
+  const anonymousStatus = await cache.call({ method: "GET", path: "/status" })
+  assert.equal(anonymousStatus.status, 401)
+  assert.equal(anonymousStatus.header("server-timing"), null)
 
   // Repository B's objects are present in the shared bucket, yet repository
   // A's credentials cannot reach them, and B's credentials do not work here.
@@ -161,7 +163,9 @@ try {
   }
   // The same digest under the caller's own repository is simply absent.
   const mirrored = `/${instance}/cas/${victimDigest}`
-  assert.equal((await cache.call({ method: "GET", path: mirrored, token: readToken })).status, 404)
+  const miss = await cache.call({ method: "GET", path: mirrored, token: readToken })
+  assert.equal(miss.status, 404)
+  assert.match(miss.header("server-timing") ?? "", /^storage;dur=\d+, worker;dur=\d+$/)
 
   // No spelling of the path crosses into repository B. Each request line is
   // sent verbatim. The PUT carries B's exact bytes, so a digest check alone
@@ -437,6 +441,7 @@ try {
     "outcome",
     "requestId",
     "status",
+    "storageMs",
   ]
   const accessLogs = runtimeOutput
     .join("")
@@ -454,6 +459,8 @@ try {
   assert(accessLogs.length > 0, "the Worker wrote no access log")
   for (const event of accessLogs) {
     assert.deepEqual(Object.keys(event).sort(), accessKeys)
+    assert(typeof event.storageMs === "number" && event.storageMs >= 0)
+    assert(typeof event.durationMs === "number" && event.durationMs >= event.storageMs)
     const serialized = JSON.stringify(event)
     for (const secret of secrets) assert(!serialized.includes(secret))
   }

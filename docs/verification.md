@@ -172,3 +172,7 @@ The new consumer check rejected the previous peer range for Alchemy beta.88. Wit
 ## Upgrade regression checks
 
 The old test fixture encoded sequence 14 plus ASCII 1 identically to sequence 141 plus an empty payload. A separator now makes the encoding unambiguous. The deterministic regression and sampling checks failed before implementation. After the upgrade, all 11 static and unit targets and five integration targets passed locally with Bun 1.4.4. The Git consumers compiled with sampling configured on both supported pairs. These tests verify planned settings and local behavior, not hosted sampling frequency.
+
+## Storage timing
+
+The health classification regression failed before the change. All 16 local CI targets then passed, including the field allowlist, missing-object timing header, anonymous denial, integrity checks and Moon restore. Local timings do not establish hosted savings.
