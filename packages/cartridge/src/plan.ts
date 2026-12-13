@@ -11,14 +11,20 @@ export type CachePlan =
       instanceName: string
       retentionDays: number
       maxAge: number
+      observability?: {
+        enabled: true
+        logs: { enabled: true; invocationLogs: false; headSamplingRate: number }
+      }
       instructions: string
     }
   | { _tag: "InvalidInstance" }
   | { _tag: "InvalidRetention" }
+  | { _tag: "InvalidLogSampleRate" }
 
 export const planMoonCache = (config: {
   instanceName: string
   retentionDays?: number
+  logSampleRate?: number
 }): CachePlan => {
   if (!isInstanceName(config.instanceName)) return { _tag: "InvalidInstance" }
 
@@ -27,8 +33,21 @@ export const planMoonCache = (config: {
     return { _tag: "InvalidRetention" }
   }
 
+  const rate = config.logSampleRate
+  if (rate !== undefined && (!Number.isFinite(rate) || rate < 0 || rate > 1)) {
+    return { _tag: "InvalidLogSampleRate" }
+  }
+
   return {
     _tag: "Ready",
+    ...(rate === undefined
+      ? {}
+      : {
+          observability: {
+            enabled: true,
+            logs: { enabled: true, invocationLogs: false, headSamplingRate: rate },
+          },
+        }),
     instanceName: config.instanceName,
     retentionDays,
     maxAge: retentionDays * daySeconds,

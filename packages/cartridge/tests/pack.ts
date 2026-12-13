@@ -141,6 +141,7 @@ export default Alchemy.Stack(
     const cache = yield* MoonCache("BuildCache", {
       instanceName: "opsydyn-moon-cache",
       retentionDays: 7,
+      logSampleRate: 0.1,
       readToken: Config.Redacted("MOON_CACHE_READ_TOKEN"),
       writeToken: Config.Redacted("MOON_CACHE_WRITE_TOKEN"),
     })

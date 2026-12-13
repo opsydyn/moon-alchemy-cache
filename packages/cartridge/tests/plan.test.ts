@@ -44,3 +44,17 @@ test("invalid names and retention never become a plan", () => {
   const custom = planMoonCache({ instanceName: "opsydyn-moon-cache", retentionDays: 3 })
   expect(custom._tag === "Ready" && custom.maxAge).toBe(3 * 24 * 60 * 60)
 })
+
+test("log sampling is optional and validates the full probability range", () => {
+  const instanceName = "mleko"
+  for (const logSampleRate of [-1, 1.01, NaN, Infinity]) {
+    expect(planMoonCache({ instanceName, logSampleRate })._tag).toBe("InvalidLogSampleRate")
+  }
+  for (const logSampleRate of [0, 0.1, 1]) {
+    const plan = planMoonCache({ instanceName, logSampleRate })
+    expect(plan._tag === "Ready" && plan.observability).toEqual({
+      enabled: true,
+      logs: { enabled: true, invocationLogs: false, headSamplingRate: logSampleRate },
+    })
+  }
+})

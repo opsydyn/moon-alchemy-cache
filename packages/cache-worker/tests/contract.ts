@@ -48,6 +48,9 @@ const flip = (bytes: Uint8Array, index: number): Uint8Array => {
   return copy
 }
 
+export const fixtureBytes = (salt: Uint8Array, sequence: number, bytes: Uint8Array) =>
+  concat(salt, Buffer.from(String(sequence) + ":"), bytes)
+
 const payload = fc.uint8Array({ maxLength: 2048 })
 
 // One behavioural contract for every storage adapter, driven through the cache
@@ -57,7 +60,7 @@ export const storeContract = async (driver: Driver, numRuns = 20): Promise<void>
   const { instance, readToken, writeToken, call } = driver
   const salt = randomBytes(16)
   let sequence = 0
-  const fresh = (bytes: Uint8Array) => concat(salt, Buffer.from(String(sequence++)), bytes)
+  const fresh = (bytes: Uint8Array) => fixtureBytes(salt, sequence++, bytes)
   const casPath = (bytes: Uint8Array) => `/${instance}/cas/${sha256(bytes)}`
   const acPath = (key: string) => `/${instance}/ac/${key}`
   const read = (path: string) => call({ method: "GET", path, token: readToken })

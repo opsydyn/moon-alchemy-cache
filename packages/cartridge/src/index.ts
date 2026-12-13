@@ -17,6 +17,7 @@ export type SecretConfig = ReturnType<typeof Config.Redacted>
 export type MoonCacheConfig = {
   instanceName: string
   retentionDays?: number
+  logSampleRate?: number
   readToken: SecretConfig
   writeToken: SecretConfig
 }
@@ -37,6 +38,7 @@ export const MoonCache = (name: string, config: MoonCacheConfig) =>
     })
     const worker = yield* Cloudflare.Worker(`${name}Worker`, {
       main: workerEntry,
+      ...(plan.observability ? { observability: plan.observability } : {}),
       compatibility: { date: compatibilityDate },
       env: {
         CACHE: bucket,

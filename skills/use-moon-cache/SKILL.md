@@ -49,6 +49,8 @@ const cache = yield* MoonCache("BuildCache", {
 })
 ```
 
+Set `logSampleRate: 0.1` on `MoonCache` to sample about 10% of requests for structured Worker logs. Values must be finite and between 0 and 1. Sampling disables automatic invocation logs to avoid recording artifact paths. Omit the option to retain provider defaults. Count task restores from Moon output, since each task can generate many HTTP requests.
+
 Create two different 32-byte hex tokens. Store them in a gitignored env file with mode `0600`. `Config.Redacted` reads those names when the stack runs. The stack returns `url`, `instanceName`, and `retentionDays`.
 
 `retentionDays` defaults to 7. The Worker rejects an artifact larger than 8 MiB. Moon then builds that output locally, skips caching it, and can still exit zero.

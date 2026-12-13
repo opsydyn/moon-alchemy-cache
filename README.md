@@ -48,6 +48,8 @@ bun add github:opsydyn/moon-alchemy-cache#<reviewed-commit> --trust
 
 Agents follow [skills/use-moon-cache/SKILL.md](skills/use-moon-cache/SKILL.md). The same skill is linked from `.cursor/skills`, `.claude/skills`, and `.codex/skills`.
 
+Set `logSampleRate: 0.1` on `MoonCache` to sample about 10% of requests for structured Worker logs. Values must be finite and between 0 and 1. Sampling disables automatic invocation logs to avoid recording artifact paths. Omit the option to retain provider defaults. Count task restores from Moon output, since each task can generate many HTTP requests.
+
 Supply one tested pair. Use Alchemy and @alchemy.run/cloudflare at `2.0.0-beta.85` with Effect `4.1.2`, or `2.0.0-beta.88` with Effect `4.2.1`. Match both `@effect/platform-bun` and `@effect/platform-node` to Effect. The peer ranges cannot enforce pairing across packages.
 
 ## Declare the cartridge

@@ -168,3 +168,7 @@ The sample workspace is [examples/moon-v2](../examples/moon-v2). It is not a roo
 ## Mleko consumer qualification
 
 The new consumer check rejected the previous peer range for Alchemy beta.88. With both version pairs declared, all 11 static and unit targets and all five local integration targets passed with Bun 1.4.4 on macOS arm64. Each fresh Git consumer checked peer satisfaction, one Effect version, TypeScript compilation and Worker bundling. The hosted probe now compiles in the Alchemy project so its dependency declarations do not weaken checks on the other probes. These checks do not measure hosted cache performance.
+
+## Upgrade regression checks
+
+The old test fixture encoded sequence 14 plus ASCII 1 identically to sequence 141 plus an empty payload. A separator now makes the encoding unambiguous. The deterministic regression and sampling checks failed before implementation. After the upgrade, all 11 static and unit targets and five integration targets passed locally with Bun 1.4.4. The Git consumers compiled with sampling configured on both supported pairs. These tests verify planned settings and local behavior, not hosted sampling frequency.

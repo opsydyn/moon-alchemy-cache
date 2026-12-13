@@ -20,7 +20,7 @@ The production adapter must distinguish a checksum rejection from a storage fail
 
 Alchemy 2.0.0-beta.85 exposes `Cloudflare.Worker`, `Cloudflare.R2.Bucket`, `Cloudflare.InferEnv`, and bucket `lifecycleRules`. It accepts `Config.Redacted` for a secret binding and a string Worker entrypoint. Local dev used `Alchemy.localState()` and an isolated profile. The probe set private bucket configuration and a seven-day age rule. Local runs prove the bindings, while effective lifecycle and public access settings require hosted checks. [Alchemy local development](https://alchemy.run/cloudflare/local-development/) · [R2 lifecycle semantics](https://developers.cloudflare.com/r2/buckets/object-lifecycles/)
 
-The root Bun lockfile pins TypeScript 7.0.2, Effect 4.1.2, and the published `@effect/tsgo` 0.67.4 discovered during qualification. Oxlint 1.91.0 with `oxlint-tsgolint` 7.0.2005 passed with the official preset and Bun wrapper. Oxfmt 0.76.0 sorts imports. A blank line between top-level functions remains a code convention verified for preservation in the format probe.
+The root Bun lockfile pins TypeScript 7.0.2, Effect 4.2.1, and the published `@effect/tsgo` 0.67.4 discovered during qualification. Oxlint 1.91.0 with `oxlint-tsgolint` 7.0.2005 passed with the official preset and Bun wrapper. Oxfmt 0.76.0 sorts imports. A blank line between top-level functions remains a code convention verified for preservation in the format probe.
 
 Miniflare 4.20260730.0 needs a Worker compatibility date no later than 2026-08-06 and ships unresolved declaration imports. The local R2 probe uses a narrow declaration of the public surface it calls. The two-file Alchemy probe uses `skipLibCheck` only in its own tsconfig to handle overlapping Bun and Cloudflare vendor declarations. Its source still receives strict checking. The shared tsconfig and R2 Worker do full declaration checks. Revisit the two vendor workarounds before publishing a consumer-facing type configuration.
 
@@ -65,3 +65,7 @@ An output of 8388609 bytes, one past the cap, is not published. Moon 2.6.5 warns
 Each request writes one JSON object to the Worker console after the response is chosen. The fields are `requestId`, `method`, `instance`, `kind`, `status`, `bytes`, `durationMs`, and `outcome`. `outcome` is `read` (GET or HEAD 200), `miss` (GET or HEAD 404), `write` (PUT 201), `integrity` (422), or `error`. `bytes` is the response length for a 200 and the declared `Content-Length` for a PUT, including a PUT the Worker rejects. The line does not include the authorization header, the token, the digest, the object key, or the body.
 
 The handoff names running totals. A counter kept on the isolate would reset whenever the isolate does, and Analytics Engine is a hosted cost, so neither is used. An operator sums these lines. `401` and `403` are `error`, not `miss`, so a tally of `miss` is not an authentication failure.
+
+## Alchemy beta.88 and sampled diagnostics
+
+The workspace uses Alchemy and its Cloudflare provider at 2.0.0-beta.88 with Effect and both platform packages at 4.2.1. Keep the beta.85 consumer test until that peer pair is retired. Use optional Worker log sampling so operators can estimate request costs without adding storage operations or changing the artifact path. Traces remain outside this option.

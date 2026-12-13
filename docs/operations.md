@@ -23,6 +23,8 @@ On 13 December 2026, Moon 2.6.5 tried to store an output of 8388609 bytes. The W
 
 ## Logs
 
+Set `logSampleRate: 0.1` on `MoonCache` to sample about 10% of requests for structured Worker logs. Values must be finite and between 0 and 1. Sampling disables automatic invocation logs to avoid recording artifact paths. Omit the option to retain provider defaults. Count task restores from Moon output, since each task can generate many HTTP requests.
+
 The Worker writes one JSON object per request to its console. The fields are `requestId`, `method`, `instance`, `kind`, `status`, `bytes`, `durationMs`, and `outcome`. `outcome` is `read`, `miss`, `write`, `integrity`, or `error`. The line has no token, digest, or body. `miss` is a GET or HEAD `404`. Authentication and storage failures are `error`.
 
 There is no running total in the Worker. Sum the lines where you collect them. A `404` is a cache miss. A `503` is a storage failure. Do not add those together and call the result a Moon task hit rate. Task restores are the lines Moon prints, such as `cached from remote`.

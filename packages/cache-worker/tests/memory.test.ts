@@ -6,7 +6,7 @@ import { CacheStore, CredentialVerifier, handle } from "../src/cache.ts"
 import type { StorageFailure } from "../src/cache.ts"
 import { makeMemoryStore } from "../src/memory.ts"
 import type { MemoryOperation, MemoryStoreOptions } from "../src/memory.ts"
-import { sha256, storeContract } from "./contract.ts"
+import { fixtureBytes, sha256, storeContract } from "./contract.ts"
 import type { Call, Driver, Exchange } from "./contract.ts"
 
 const instance = "memory-repo"
@@ -67,6 +67,13 @@ const makeDriver = (options?: MemoryStoreOptions): Driver => {
     },
   }
 }
+
+test("fixture sequence digits cannot be confused with payload bytes", () => {
+  const salt = new Uint8Array(16)
+  expect(fixtureBytes(salt, 14, Uint8Array.of(49))).not.toEqual(
+    fixtureBytes(salt, 141, Uint8Array.of()),
+  )
+})
 
 test("the memory store satisfies the shared storage contract", async () => {
   await storeContract(makeDriver())
