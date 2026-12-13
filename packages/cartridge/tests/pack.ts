@@ -1,11 +1,11 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
-const packageRoot = fileURLToPath(new URL("..", import.meta.url))
+const repoRoot = fileURLToPath(new URL("../../..", import.meta.url))
 const root = await mkdtemp(join(tmpdir(), "moon-cache-consumer-"))
 const consumer = join(root, "consumer")
 
@@ -31,14 +31,53 @@ const outputOf = (command: string, args: string[], cwd: string) =>
     })
   })
 
-try {
-  await run("bun", ["pm", "pack", "--destination", root], packageRoot)
-  const tarball = (await readdir(root)).find((name) => name.endsWith(".tgz"))
-  assert(tarball, "bun pm pack produced no tarball")
-  const packed = join(root, tarball)
-  const manifestText = await outputOf("tar", ["-xOf", packed, "package/package.json"], root)
-  assert(!manifestText.includes("workspace:"), "the tarball names a workspace dependency")
+const source = join(root, "source")
 
+try {
+  await mkdir(source)
+  await run(
+    "rsync",
+    [
+      "-a",
+      "--exclude",
+      ".git",
+      "--exclude",
+      "node_modules",
+      "--exclude",
+      ".alchemy",
+      "--exclude",
+      ".env*",
+      "--exclude",
+      ".dev.vars*",
+      "--exclude",
+      "dist",
+      "--exclude",
+      "build",
+      "--exclude",
+      ".moon/cache",
+      `${repoRoot}/`,
+      `${source}/`,
+    ],
+    root,
+  )
+  await run("git", ["init", "-q", "-b", "main"], source)
+  await run("git", ["add", "-A"], source)
+  await run(
+    "git",
+    [
+      "-c",
+      "user.email=moon-cache@example.com",
+      "-c",
+      "user.name=moon-cache",
+      "-c",
+      "commit.gpgsign=false",
+      "commit",
+      "-q",
+      "-m",
+      "install fixture",
+    ],
+    source,
+  )
   await mkdir(consumer)
   await writeFile(
     join(consumer, "package.json"),
@@ -47,9 +86,12 @@ try {
         name: "moon-cache-consumer",
         private: true,
         type: "module",
+        trustedDependencies: ["@opsydyn/moon-cache"],
         dependencies: {
           "@alchemy.run/cloudflare": "2.0.0-beta.85",
-          "@opsydyn/moon-cache": packed,
+          "@effect/platform-bun": "4.1.2",
+          "@effect/platform-node": "4.1.2",
+          "@opsydyn/moon-cache": `git+file://${source}`,
           alchemy: "2.0.0-beta.85",
           effect: "4.1.2",
         },
@@ -125,13 +167,35 @@ console.log(\`bundled \${output.files.length}\`)
 `,
   )
 
-  await run("bun", ["install", "--ignore-scripts"], consumer)
+  await run("bun", ["install"], consumer)
 
   const installed = JSON.parse(
     await readFile(join(consumer, "node_modules/@opsydyn/moon-cache/package.json"), "utf8"),
-  ) as { dependencies?: Record<string, string>; exports?: { "."?: string } }
-  assert.equal(installed.exports?.["."], "./src/index.ts")
-  for (const specifier of Object.values(installed.dependencies ?? {})) {
+  ) as {
+    name?: string
+    exports?: { "."?: string }
+    peerDependencies?: Record<string, string>
+    dependencies?: Record<string, string>
+  }
+  assert.equal(installed.name, "@opsydyn/moon-cache")
+  assert.equal(installed.exports?.["."], "./packages/cartridge/src/index.ts")
+  const worker = await readFile(
+    join(consumer, "node_modules/@opsydyn/moon-cache/packages/cartridge/dist/worker/worker.ts"),
+    "utf8",
+  )
+  assert(worker.includes("10037"), "prepare did not stage the production Worker")
+  for (const extra of ["@moonrepo", "miniflare"]) {
+    const installedExtra = join(consumer, "node_modules", extra)
+    const found = await access(installedExtra).then(
+      () => true,
+      () => false,
+    )
+    assert.equal(found, false, `${extra} was installed into the consumer`)
+  }
+  for (const specifier of [
+    ...Object.values(installed.dependencies ?? {}),
+    ...Object.values(installed.peerDependencies ?? {}),
+  ]) {
     assert(!specifier.startsWith("workspace:"), specifier)
   }
 
@@ -148,7 +212,7 @@ console.log(\`bundled \${output.files.length}\`)
   await run("bunx", ["tsc", "--noEmit", "-p", "tsconfig.json"], consumer)
   const bundled = await outputOf("bun", ["bundle.ts"], consumer)
   assert(bundled.includes("bundled "), bundled)
-  console.log("Packed consumer typechecked and bundled the production Worker.")
+  console.log("Installed consumer typechecked and bundled the production Worker.")
 } finally {
   await rm(root, { recursive: true, force: true })
 }

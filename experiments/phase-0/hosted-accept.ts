@@ -136,12 +136,19 @@ try {
     instance,
     `hosted moon output ${Date.now()}\n`,
   )
-  const filled = await runMoonResult("moon", join(fixture.writerParent, "fixture"), writeToken, true)
+  const filled = await runMoonResult(
+    "moon",
+    join(fixture.writerParent, "fixture"),
+    writeToken,
+    true,
+  )
   assert.equal(filled.exitCode, 0, filled.logs)
   assert(!filled.leaked)
   assert(!filled.logs.includes("cached from remote"))
   await stat(join(fixture.writerParent, "execution-marker"))
-  const produced = await readFile(join(fixture.writerParent, "fixture", "packages", "app", "result.txt"))
+  const produced = await readFile(
+    join(fixture.writerParent, "fixture", "packages", "app", "result.txt"),
+  )
 
   const restored = await runMoonResult(
     "moon",

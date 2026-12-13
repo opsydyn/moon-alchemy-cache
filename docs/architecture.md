@@ -21,7 +21,7 @@ Moon v2
 | `packages/cartridge` | `MoonCache`: private bucket, age lifecycle rule, Worker entry, redacted token bindings, safe outputs | Request handling |
 | `experiments/phase-0` | Pinned-stack probes | Production behaviour |
 
-The cartridge copies `worker.ts`, `cache.ts`, `protocol.ts`, and `log.ts` into its tarball. A local import that is not in that list fails the pack script. Protocol and cache code do not import Alchemy or Cloudflare types. The R2 types stay in `worker.ts`.
+`prepare` copies `worker.ts`, `cache.ts`, `protocol.ts`, and `log.ts` into `packages/cartridge/dist/worker`. A local import that is not in that list fails that script. Protocol and cache code do not import Alchemy or Cloudflare types. The R2 types stay in `worker.ts`.
 
 ## Request path
 
@@ -35,4 +35,4 @@ A storage failure is `503`. A missing object is `404`. Those two are not interch
 
 ## What is deliberately absent
 
-There is no Domain command, Durable Object, or shared counter on this path. Cumulative totals are sums of access lines, once an operator has a place to collect them. Hosted lifecycle expiry, edge path rewriting, and secret rotation on a live Worker are declared or coded and are not yet observed outside the local runtime.
+There is no Domain command, Durable Object, or shared counter on this path. Cumulative totals are sums of access lines, once an operator has a place to collect them. Hosted lifecycle expiry has not been observed. Hosted edge path rewriting was not repeated. A hosted write-token rotation was observed on the disposable stage.

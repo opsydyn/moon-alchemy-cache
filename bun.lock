@@ -5,7 +5,19 @@
     "": {
       "name": "@opsydyn/moon-cache-workspace",
       "devDependencies": {
+        "@alchemy.run/cloudflare": "2.0.0-beta.85",
+        "@effect/platform-bun": "4.1.2",
+        "@effect/platform-node": "4.1.2",
         "@moonrepo/cli": "2.6.5",
+        "alchemy": "2.0.0-beta.85",
+        "effect": "4.1.2",
+      },
+      "peerDependencies": {
+        "@alchemy.run/cloudflare": "2.0.0-beta.85",
+        "@effect/platform-bun": "4.1.2",
+        "@effect/platform-node": "4.1.2",
+        "alchemy": "2.0.0-beta.85",
+        "effect": "4.1.2",
       },
     },
     "experiments/phase-0": {
@@ -45,7 +57,7 @@
       },
     },
     "packages/cartridge": {
-      "name": "@opsydyn/moon-cache",
+      "name": "@opsydyn/moon-cache-cartridge",
       "version": "0.0.0",
       "dependencies": {
         "@alchemy.run/cloudflare": "2.0.0-beta.85",
@@ -211,7 +223,7 @@
 
     "@moonrepo/core-windows-x64-msvc": ["@moonrepo/core-windows-x64-msvc@2.6.5", "", { "os": "win32", "cpu": "x64" }, "sha512-og4icd3Xsc19cFraq/fW87U1r7IxgtjpEV1Zg8pJl5uEK+LYQTOhNy5Qfn+1PHvmEcsxhjC52/7ijlp54aCGRw=="],
 
-    "@opsydyn/moon-cache": ["@opsydyn/moon-cache@workspace:packages/cartridge"],
+    "@opsydyn/moon-cache-cartridge": ["@opsydyn/moon-cache-cartridge@workspace:packages/cartridge"],
 
     "@opsydyn/moon-cache-phase-0": ["@opsydyn/moon-cache-phase-0@workspace:experiments/phase-0"],
 

@@ -2,7 +2,7 @@
 
 A private remote cache for Moon. One Cloudflare Worker and one private R2 bucket serve a single repository. Protected CI writes artifacts. Trusted developers read them. A checkout with no credential builds locally.
 
-The package is private and unpublished. Nothing in this repository deploys infrastructure.
+Install a reviewed commit in the repository that owns the cache. This package is not on the npm registry. Nothing in this repository deploys another repository's infrastructure.
 
 ## Run the local checks
 
@@ -38,9 +38,21 @@ Set `MOON_REMOTE_CACHE_TOKEN` to the write token only in protected CI. Give trus
 
 The tested client is Moon 2.6.5. Paths are `/<instance>/ac/<action-key>` and `/<instance>/cas/<sha256>`.
 
+## Install it in a repository
+
+Each Moon repository installs this package and deploys its own stack. Bun runs `prepare` only for a trusted dependency. That script copies the Worker into the package. Without it, the stack has no Worker entry.
+
+```sh
+bun add github:opsydyn/moon-alchemy-cache#<reviewed-commit> --trust
+```
+
+Agents follow [skills/use-moon-cache/SKILL.md](skills/use-moon-cache/SKILL.md). The same skill is linked from `.cursor/skills`, `.claude/skills`, and `.codex/skills`.
+
+The cartridge peers exact Alchemy `2.0.0-beta.85`, Effect `4.1.2`, `@effect/platform-bun` `4.1.2`, and `@effect/platform-node` `4.1.2`. The installing repository supplies those versions.
+
 ## Declare the cartridge
 
-`@opsydyn/moon-cache` exports `MoonCache`. Tokens are `Config.Redacted` values, resolved from the environment when the stack runs.
+`@opsydyn/moon-cache` exports `MoonCache`. Tokens are `Config.Redacted` values, resolved from the environment when the stack runs. Create two different 32-byte hex tokens and keep them out of the stack output. Protected CI gets the write token. A trusted checkout gets the read token.
 
 ```ts
 import * as Cloudflare from "@alchemy.run/cloudflare"

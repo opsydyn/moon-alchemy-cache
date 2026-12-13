@@ -2,6 +2,8 @@
 
 Deployment, spending, and publishing need an explicit approval. The checks in the README stay on this machine and in credential-free CI.
 
+Another repository installs a reviewed commit with `bun add github:opsydyn/moon-alchemy-cache#<reviewed-commit> --trust`, then declares `MoonCache` in its own Alchemy stack. That deploy belongs to the installing repository. This repository's checks do not deploy it.
+
 ## What one deployment binds
 
 `MoonCache` creates a private R2 bucket and a Worker. The bucket's `publicAccess` is false. The Worker receives:
@@ -39,7 +41,7 @@ Point Moon back at a local-only workspace by removing the `remote` block, or by 
 
 The cartridge does not set `forceDestroy`. Alchemy's R2 bucket refuses to delete itself while it still holds objects, and those objects remain. Deleting the artifacts is a separate, explicit operator action. Do not empty the bucket as part of a routine deploy or rollback.
 
-Replacing a token means updating the Worker secret and the environment that holds it. The old value stops matching when the new Worker configuration is serving. That rotation has not been exercised on a hosted Worker.
+Replacing a token means updating the Worker secret and the environment that holds it. The old value stops matching when the new Worker configuration is serving. On the disposable stage, a write-token change whose plan updated the binding did that: the previous write token was rejected, the new write token authenticated, and the read token still could not PUT.
 
 ## CI shapes
 

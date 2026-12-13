@@ -97,17 +97,17 @@ Three deliberate defects confirmed that the suite can fail. Skipping the digest 
 ## Packed consumer
 
 - **result** — `complete`
-- **claim** — A tarball of `@opsydyn/moon-cache` installs in a directory outside this repository, typechecks an Alchemy stack, and bundles the production Worker.
-- **evidence** — Bun 1.4.4, TypeScript 7.0.2, Effect 4.1.2, Alchemy 2.0.0-beta.85. The consumer directory was under the system temp directory, not a workspace member.
-- **remaining uncertainty** — The packed Worker has not been started with `alchemy dev`, and the lifecycle rule has not been observed on hosted R2. The package has not been published.
-- **next** — Keep publishing and deployment behind an explicit approval. Phase 1C covers the remaining local MVP docs.
+- **claim** — A Bun install of this repository from a git commit, outside the workspace, typechecks an Alchemy stack and bundles the production Worker.
+- **evidence** — 13 December 2026, Bun 1.4.4, TypeScript 7.0.2, Effect 4.1.2, Alchemy 2.0.0-beta.85. `cartridge:packCheck` copied the working tree without `node_modules`, `.alchemy`, or `.env*` files, committed that copy, and installed it with `git+file` and `trustedDependencies`. `prepare` staged the Worker. The consumer did not install `@moonrepo` or `miniflare`. Its Effect installs resolved to 4.1.2 only. TypeScript accepted the stack, and Alchemy Bundle emitted the Worker. The bundle contains `10037` and neither token binding name.
+- **remaining uncertainty** — The check used a local git commit, not `github:opsydyn/moon-alchemy-cache` after this change is pushed. `alchemy dev` of that install has not been run. The package is not on the npm registry.
+- **next** — Install a pushed commit in one other Moon repository and deploy that repository's own stack when that deploy is approved.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
 bun run moon run cartridge:formatCheck cartridge:lint cartridge:typecheck cartridge:test cartridge:packCheck
 ```
 
-`cartridge:packCheck` packs `@opsydyn/moon-cache`, installs that tarball into a fresh directory, and rejects any `workspace:` dependency. The consumer's TypeScript check includes the cartridge source. Its Effect installs resolve to 4.1.2 only. Alchemy Bundle then emits the staged Worker, and the bundle contains the bad-digest code `10037` and neither token binding name. The consumer typecheck uses `skipLibCheck` for the reason in [decisions.md](decisions.md#cartridge-package).
+`cartridge:packCheck` installs the repository root from a local git commit into a fresh directory. The consumer marks `@opsydyn/moon-cache` trusted so Bun runs `prepare`. The script refuses a Worker file that imports anything outside `cache.ts`, `protocol.ts`, and `log.ts`. Dependency specifiers must not use `workspace:`. The consumer's TypeScript check includes the cartridge source and uses `skipLibCheck` for the reason in [decisions.md](decisions.md#cartridge-package). Alchemy Bundle then emits the staged Worker.
 
 ## Phase 1C — Local docs and credential-free checks
 

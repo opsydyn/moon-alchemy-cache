@@ -34,13 +34,15 @@ The simulated native R2 binding reported a bad SHA-256 as error code `10037`, wh
 
 ## Cartridge package
 
-**Status** — Accepted for the local packed-consumer gate. Publishing and hosted deployment remain unauthorized.
+**Status** — Accepted for a per-repository git install. npm publication remains unauthorized.
 
-`@opsydyn/moon-cache` lives in `packages/cartridge`. This slice does not split the Worker into separate protocol, core, and storage packages. `prepack` copies `worker.ts`, `cache.ts`, and `protocol.ts` into the tarball, and the pack script fails if one of those files gains a local import that is not shipped.
+`bun add` of this repository installs the root package. The root exports `MoonCache` from `packages/cartridge/src/index.ts`. The workspace package that holds the declaration is `@opsydyn/moon-cache-cartridge`, so the root can keep the public name. `prepare` copies `worker.ts`, `cache.ts`, `protocol.ts`, and `log.ts` into `packages/cartridge/dist/worker`, and fails if one of those files gains a local import that is not shipped. Bun runs `prepare` only when the installer marks `@opsydyn/moon-cache` trusted. The export is TypeScript, which Bun and this repository's Alchemy bundle already load. A second compile step would need devDependencies, and Bun does not install those before `prepare`.
+
+Alchemy `2.0.0-beta.85`, Effect `4.1.2`, and the two Effect platform packages at `4.1.2` are exact peer dependencies. The installing repository supplies that one runtime. Tokens stay `Config.Redacted` environment values. The cartridge does not generate them and does not return them as stack outputs. One `MoonCache` declaration is one repository: its own Worker, private bucket, and instance name.
 
 `MoonCache` declares a private R2 bucket, one age lifecycle rule, and the production Worker at compatibility date `2026-08-06`. Read and write tokens are `Config.Redacted` bindings, so the stack definition does not receive token values. An invalid instance name or retention dies before a bucket or Worker is created. Retention defaults to seven days. `forceDestroy` stays unset, so destroying a non-empty bucket fails until an operator opts in. The 8 MiB cap stays the Worker constant. The cartridge does not accept a separate cap that the Worker would ignore.
 
-The cartridge and the outside consumer typecheck with `skipLibCheck`. Alchemy 2.0.0-beta.85 declarations reference Node and Cloudflare globals they do not ship. The cartridge's own TypeScript stays in the compilation. Alchemy's bun entry imports `@effect/platform-node` and `@effect/platform-bun`, so the cartridge depends on those packages at 4.1.2 alongside `effect` 4.1.2.
+The cartridge and the outside consumer typecheck with `skipLibCheck`. Alchemy 2.0.0-beta.85 declarations reference Node and Cloudflare globals they do not ship. The cartridge's own TypeScript stays in the compilation. Alchemy's bun entry imports `@effect/platform-node` and `@effect/platform-bun`, so those packages stay pinned at 4.1.2 beside `effect` 4.1.2.
 
 ## Phase 1B storage contract and ingress
 

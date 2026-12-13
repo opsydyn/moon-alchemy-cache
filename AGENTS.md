@@ -13,3 +13,4 @@ Read `CODEX_HANDOFF.md` before modifying any code. Treat it as the authoritative
 - Do not deploy Cloudflare infrastructure, spend money, push, or publish without explicit approval.
 - Before each major slice, check current framework exports; record decisions and test evidence.
 - Never claim a test was run if it was not. If blocked, leave clear local reproduction steps.
+- To install this cache in another Moon repository, follow `skills/use-moon-cache/SKILL.md`. Do not point that repository at this repository's disposable stage.

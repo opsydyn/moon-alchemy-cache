@@ -9,7 +9,8 @@ import { stripVTControlCharacters } from "node:util"
 import { runCommand, runMoonResult } from "../moon-fixture.ts"
 
 const repo = fileURLToPath(new URL("../..", import.meta.url))
-const endpoint = "https://mooncachedisposable-buildcacheoy6immvcsxhxsm5rbl5gwm4j.opsydyn.workers.dev"
+const endpoint =
+  "https://mooncachedisposable-buildcacheoy6immvcsxhxsm5rbl5gwm4j.opsydyn.workers.dev"
 const instance = "opsydyn-moon-cache"
 const env = Object.fromEntries(
   (await readFile(new URL("./.env.hosted", import.meta.url), "utf8"))

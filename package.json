@@ -1,10 +1,43 @@
 {
-  "name": "@opsydyn/moon-cache-workspace",
+  "name": "@opsydyn/moon-cache",
+  "version": "0.0.0",
   "private": true,
+  "description": "A private Moon remote cache. One repository installs it, then declares one Worker and one R2 bucket.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/opsydyn/moon-alchemy-cache.git"
+  },
   "type": "module",
-  "packageManager": "bun@1.4.4",
+  "exports": {
+    ".": "./packages/cartridge/src/index.ts"
+  },
+  "files": [
+    "packages/cartridge/src",
+    "packages/cartridge/dist/worker",
+    "packages/cartridge/scripts/stage-worker.ts",
+    "packages/cache-worker/src/worker.ts",
+    "packages/cache-worker/src/cache.ts",
+    "packages/cache-worker/src/protocol.ts",
+    "packages/cache-worker/src/log.ts"
+  ],
+  "scripts": {
+    "prepare": "bun packages/cartridge/scripts/stage-worker.ts"
+  },
   "workspaces": ["experiments/*", "packages/*"],
+  "peerDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.85",
+    "@effect/platform-bun": "4.1.2",
+    "@effect/platform-node": "4.1.2",
+    "alchemy": "2.0.0-beta.85",
+    "effect": "4.1.2"
+  },
   "devDependencies": {
-    "@moonrepo/cli": "2.6.5"
-  }
+    "@alchemy.run/cloudflare": "2.0.0-beta.85",
+    "@effect/platform-bun": "4.1.2",
+    "@effect/platform-node": "4.1.2",
+    "@moonrepo/cli": "2.6.5",
+    "alchemy": "2.0.0-beta.85",
+    "effect": "4.1.2"
+  },
+  "packageManager": "bun@1.4.4"
 }
