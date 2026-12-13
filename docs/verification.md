@@ -156,3 +156,11 @@ The sample workspace is [examples/moon-v2](../examples/moon-v2). It is not a roo
 - **evidence** — 13 December 2026 at 16:31 GMT, Moon 2.6.5, Bun 1.4.4, task `cacheWorker:bundle`. Three input nonces each produced a 92,439-byte `build/worker.js` with the same SHA-256. Cold pipeline times were 1s, 293ms, and 230ms, and the bundle command ran. The same checkout's second run was 27ms, 25ms, and 27ms. A fresh checkout restored in 409ms, 437ms, and 566ms, reported `cached from remote`, and did not create `.pilot-ran`. The raw summary is [hosted-pilot.json](hosted-pilot.json). No savings figure is claimed.
 - **remaining uncertainty** — One machine and one 92 KB artifact. The times include Moon's pipeline, not a separate accounting of R2 operations. A larger build could reverse the comparison.
 - **next** — Keep the stage until a larger repository is measured or teardown is requested.
+
+## Hosted slow task
+
+- **result** — `complete`
+- **claim** — When the task itself takes about 4 seconds and the output is one digest line, a fresh checkout restores it from the hosted stage without running the command, and that restore is faster than the cold run.
+- **evidence** — 13 December 2026 at 16:46 GMT, Moon 2.6.5, Bun 1.4.4. The temporary task hashed a 1 MiB block 12,000 times. Cold task times were 4.377s, 4.218s, and 4.246s. Pipeline time was 4s. Wall time was 5484ms, 5115ms, and 5328ms. The same checkout's second run reported a local cache hit in 23ms, 24ms, and 23ms of pipeline time. A fresh checkout reported `cached from remote` in 706ms, 600ms, and 570ms of pipeline time, wall time 895ms, 887ms, and 871ms, and did not create `.pilot-ran`. The output digest matched. The raw summary is [hosted-slow.json](hosted-slow.json). The stage was left in place.
+- **remaining uncertainty** — The work is a fixed hash loop, not a compiler. The 92 KB bundle measurement still shows a restore slower than its own build. A real repository can land on either side of that line.
+- **next** — Use the hosted stage for a repository whose cold task takes seconds. Tear it down when that trial is finished or if it is no longer wanted.

@@ -1,0 +1,28 @@
+{
+  "measuredAt": "2026-12-13T16:46:28.628Z",
+  "host": "https://mooncachedisposable-buildcacheoy6immvcsxhxsm5rbl5gwm4j.opsydyn.workers.dev",
+  "task": "cacheWorker:slow",
+  "iterations": 12000,
+  "work": "12000 SHA-256 updates of a 1 MiB block, writing one digest line",
+  "runs": [
+    {
+      "nonce": "1",
+      "cold": { "task": "4s 377ms", "pipeline": "4s", "wallMs": 5484, "ran": true },
+      "local": { "pipeline": "23ms", "wallMs": 379, "ran": true },
+      "remote": { "task": "675ms", "pipeline": "706ms", "wallMs": 895, "ran": false }
+    },
+    {
+      "nonce": "2",
+      "cold": { "task": "4s 218ms", "pipeline": "4s", "wallMs": 5115, "ran": true },
+      "local": { "pipeline": "24ms", "wallMs": 350, "ran": true },
+      "remote": { "task": "572ms", "pipeline": "600ms", "wallMs": 887, "ran": false }
+    },
+    {
+      "nonce": "3",
+      "cold": { "task": "4s 246ms", "pipeline": "4s", "wallMs": 5328, "ran": true },
+      "local": { "pipeline": "23ms", "wallMs": 346, "ran": true },
+      "remote": { "task": "544ms", "pipeline": "570ms", "wallMs": 871, "ran": false }
+    }
+  ],
+  "note": "The output digest matched across each writer and its fresh checkout. The restoring checkout did not run the command. No savings figure beyond these times is claimed."
+}
