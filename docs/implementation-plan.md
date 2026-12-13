@@ -1,6 +1,6 @@
 # OPSYDYN Moon Cache implementation plan
 
-**Status** — The local MVP is complete. Phase 0, Phase 1A, Phase 1B, and Phase 1C passed locally, including the packed consumer, the access log, the sample workspace, and a real Moon run one byte past the 8 MiB cap. Hosted deployment, publication, and Domain management stay unauthorized. [Verification](verification.md#local-mvp-close--access-log-sample-workspace-and-the-8-mib-moon-run) records the latest commands. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
+**Status** — The local MVP is complete, and a disposable hosted stage is serving. Phase 0 through Phase 1C passed locally. The hosted stage restored a real Moon output. Publication and Domain management stay unauthorized. [Verification](verification.md#hosted-disposable-stage) records the deploy. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
 
 ## Change contract
 
