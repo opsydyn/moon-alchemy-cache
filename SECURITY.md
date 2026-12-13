@@ -18,7 +18,7 @@ Anonymous responses for a stored key and a missing key use the same status, head
 
 CAS objects become readable only after R2 accepts the SHA-256 in the path. A mismatch returns 422 and does not replace a previous good object. AC objects are opaque and may be overwritten by the write token. An AC entry can outlive its CAS objects. Moon 2.6.5 rebuilt in that case during the local test. It did not report a remote restore.
 
-The Worker does not log tokens or artifact bodies. The local suite checks that the generated tokens are absent from responses, runtime output, and Moon's output.
+Each request appends one JSON access line: request id, method, instance, kind, status, byte count, duration, and outcome. The line has no authorization header, token, digest, object key, or body. The local suite checks that the generated tokens are absent from those lines, from other responses, from runtime output, and from Moon's output.
 
 ## Limits of this model
 

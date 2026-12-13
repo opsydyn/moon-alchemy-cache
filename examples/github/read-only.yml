@@ -1,0 +1,18 @@
+# Example for a consumer repository. This file is not part of this repository's CI.
+# The read token can restore artifacts. localReadOnly in the Moon workspace blocks uploads.
+name: cache-read
+on:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run moon run :build
+        env:
+          MOON_REMOTE_CACHE_TOKEN: ${{ secrets.MOON_CACHE_READ_TOKEN }}

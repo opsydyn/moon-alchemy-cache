@@ -11,6 +11,7 @@ import {
   runMoon,
   runMoonResult,
 } from "../../../experiments/moon-fixture.ts"
+import { maxArtifactBytes } from "../src/protocol.ts"
 import { sha256, storeContract } from "./contract.ts"
 import { makeHttpDriver, rawRequest } from "./http.ts"
 
@@ -369,6 +370,43 @@ try {
     await recorder.stop(true)
   }
 
+  stage("Moon above the artifact cap")
+  // The output is one byte past the Worker cap. It must not become a readable CAS object.
+  const oversized = "x".repeat(maxArtifactBytes + 1)
+  const oversizedPath = `/${instance}/cas/${sha256(new TextEncoder().encode(oversized))}`
+  assert.equal(
+    (await cache.call({ method: "GET", path: oversizedPath, token: readToken })).status,
+    404,
+  )
+  const overFixture = await createCheckouts(
+    join(checkout, "oversize"),
+    endpoint,
+    instance,
+    oversized,
+  )
+  const overResult = await runMoonResult(
+    "moon",
+    join(overFixture.writerParent, "fixture"),
+    writeToken,
+    true,
+  )
+  const overStored = await cache.call({ method: "GET", path: oversizedPath, token: readToken })
+  const overOutput = await fixtureOutput(overFixture.writerParent).catch(() => null)
+  assert.equal(overStored.status, 404, "an oversized CAS object was published")
+  assert(!overResult.logs.includes("cached from remote"))
+  assert(!overResult.leaked)
+  const oversize = {
+    bytes: oversized.length,
+    exitCode: overResult.exitCode,
+    ran: await exists(join(overFixture.writerParent, "execution-marker")),
+    outputBytes: overOutput?.byteLength ?? null,
+    stored: overStored.status,
+    moon: overResult.logs
+      .split("\n")
+      .filter((line) => /cache|remote|upload|413|error|warn/i.test(line))
+      .slice(0, 12),
+  }
+
   stage("isolation and leak audit")
   // Repository B is untouched, and nothing was stored outside the two prefixes.
   const everything = await stored("")
@@ -390,6 +428,42 @@ try {
   const emitted = transcript.join("\n") + runtimeOutput.join("")
   for (const secret of secrets) assert(!emitted.includes(secret), "a credential was emitted")
 
+  const accessKeys = [
+    "bytes",
+    "durationMs",
+    "instance",
+    "kind",
+    "method",
+    "outcome",
+    "requestId",
+    "status",
+  ]
+  const accessLogs = runtimeOutput
+    .join("")
+    .split("\n")
+    .flatMap((line) => {
+      const start = line.indexOf("{")
+      if (start < 0) return []
+      try {
+        const parsed = JSON.parse(line.slice(start)) as Record<string, unknown>
+        return parsed.outcome === undefined ? [] : [parsed]
+      } catch {
+        return []
+      }
+    })
+  assert(accessLogs.length > 0, "the Worker wrote no access log")
+  for (const event of accessLogs) {
+    assert.deepEqual(Object.keys(event).sort(), accessKeys)
+    const serialized = JSON.stringify(event)
+    for (const secret of secrets) assert(!serialized.includes(secret))
+  }
+  const refused = accessLogs.filter((event) => event.status === 413)
+  assert.deepEqual(
+    refused.map((event) => event.bytes),
+    [maxArtifactBytes + 1, maxArtifactBytes + 1],
+    `Moon did not retry the oversized upload as two ${maxArtifactBytes + 1}-byte refusals\n${overResult.logs}`,
+  )
+
   console.log(
     JSON.stringify(
       {
@@ -399,6 +473,11 @@ try {
         missingCas,
         corruptCas,
         credentialFree,
+        oversize: {
+          ...oversize,
+          refusals: refused.map((event) => event.bytes),
+        },
+        accessLogs: accessLogs.length,
       },
       null,
       2,

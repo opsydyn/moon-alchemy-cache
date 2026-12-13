@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url"
 const packageRoot = fileURLToPath(new URL("..", import.meta.url))
 const sourceRoot = join(packageRoot, "../cache-worker/src")
 const destination = join(packageRoot, "dist/worker")
-const files = ["worker.ts", "cache.ts", "protocol.ts"] as const
-const allowed = new Set(["./cache.ts", "./protocol.ts"])
+const files = ["worker.ts", "cache.ts", "protocol.ts", "log.ts"] as const
+const allowed = new Set(["./cache.ts", "./protocol.ts", "./log.ts"])
 
 const localImports = (source: string): string[] => {
   const found: string[] = []

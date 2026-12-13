@@ -1,0 +1,17 @@
+# Example for a consumer repository. This file is not part of this repository's CI.
+# Do not reference a cache secret. On a fork, an empty secret is not the same as omitting it.
+# With the variable unset, Moon 2.6.5 sends one anonymous GET /status and builds locally.
+name: cache-fork
+on:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run moon run :build

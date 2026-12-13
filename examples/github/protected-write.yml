@@ -1,0 +1,20 @@
+# Example for a consumer repository. This file is not part of this repository's CI.
+# Put the write token in a protected environment. Fork pull requests cannot read it.
+name: cache-write
+on:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run moon run :build
+        env:
+          CI: "true"
+          MOON_REMOTE_CACHE_TOKEN: ${{ secrets.MOON_CACHE_WRITE_TOKEN }}

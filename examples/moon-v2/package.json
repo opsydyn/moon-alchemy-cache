@@ -1,0 +1,5 @@
+{
+  "name": "moon-cache-example",
+  "private": true,
+  "workspaces": ["packages/*"]
+}

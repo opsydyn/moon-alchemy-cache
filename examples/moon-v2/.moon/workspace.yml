@@ -1,0 +1,13 @@
+projects:
+  app: packages/app
+  shared: packages/shared
+remote:
+  api: http
+  host: https://cache.example.invalid
+  auth:
+    token: MOON_REMOTE_CACHE_TOKEN
+  cache:
+    instanceName: opsydyn-moon-cache
+    localReadOnly: true
+    verifyIntegrity: true
+    retryCount: 1

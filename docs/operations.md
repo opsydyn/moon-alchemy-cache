@@ -17,6 +17,14 @@ The instance name is one segment of lowercase letters, digits, and hyphens, at m
 
 The Worker caps an upload at 8 MiB. Raising that cap needs a new measurement. The cartridge does not take a separate size setting.
 
+On 13 December 2026, Moon 2.6.5 tried to store an output of 8388609 bytes. The Worker returned `413` twice (`retryCount` is 1). Moon warned `Failed to make HTTP request (413 Payload Too Large)`, skipped the manifest, ran the task, wrote the local file, and exited zero. The CAS object was absent afterwards. A too-large output is a local build, not a cached one.
+
+## Logs
+
+The Worker writes one JSON object per request to its console. The fields are `requestId`, `method`, `instance`, `kind`, `status`, `bytes`, `durationMs`, and `outcome`. `outcome` is `read`, `miss`, `write`, `integrity`, or `error`. The line has no token, digest, or body. `miss` is a GET or HEAD `404`. Authentication and storage failures are `error`.
+
+There is no running total in the Worker. Sum the lines where you collect them. A `404` is a cache miss. A `503` is a storage failure. Do not add those together and call the result a Moon task hit rate. Task restores are the lines Moon prints, such as `cached from remote`.
+
 ## Credentials
 
 Generate two different 32-byte values and hex-encode them. Put the write token in protected CI. Put the read token on trusted developer machines. Do not give either token to a fork, and do not commit either value.

@@ -8,7 +8,9 @@ import * as Layer from "effect/Layer"
 
 import { CacheStore, CredentialVerifier, handle, unavailable } from "./cache.ts"
 import type { CacheStorePort, StorageFailure } from "./cache.ts"
-import { isDigest, isInstance } from "./protocol.ts"
+import { accessLine, byteCount, outcomeFor } from "./log.ts"
+import type { AccessKind } from "./log.ts"
+import { isDigest, isInstance, parseTarget } from "./protocol.ts"
 
 type Bindings = {
   CACHE?: R2Bucket
@@ -97,11 +99,44 @@ const makeCredentials = ({ CACHE_INSTANCE, CACHE_READ_TOKEN, CACHE_WRITE_TOKEN }
   })
 }
 
+const classified = (url: string): { instance: string | null; kind: AccessKind | null } => {
+  const target = parseTarget(url)
+  if (target._tag === "Status") return { instance: null, kind: "status" }
+  if (target._tag === "Artifact") return { instance: target.instance, kind: target.artifact.kind }
+  return { instance: null, kind: null }
+}
+
 export default {
   fetch(request: Request, bindings: Bindings): Promise<Response> {
+    const started = performance.now()
+    const finish = (response: Response) => {
+      const target = classified(request.url)
+      // One console line is the local access log. It has no header, token, digest, or body.
+      console.log(
+        accessLine({
+          requestId: crypto.randomUUID(),
+          method: request.method,
+          instance: target.instance,
+          kind: target.kind,
+          status: response.status,
+          bytes: byteCount(
+            request.method,
+            response.status,
+            request.headers.get("content-length"),
+            response.headers.get("content-length"),
+          ),
+          durationMs: Math.max(0, Math.round(performance.now() - started)),
+          outcome: outcomeFor(request.method, response.status),
+        }),
+      )
+      return response
+    }
+
     const credentials = makeCredentials(bindings)
-    if (!credentials || !bindings.CACHE) return Promise.resolve(unavailable())
+    if (!credentials || !bindings.CACHE) return Promise.resolve(finish(unavailable()))
     const services = Layer.merge(credentials, Layer.succeed(CacheStore, makeStore(bindings.CACHE)))
-    return Effect.runPromise(Effect.provide(handle(request), services)).catch(unavailable)
+    return Effect.runPromise(Effect.provide(handle(request), services))
+      .then(finish)
+      .catch(() => finish(unavailable()))
   },
 }

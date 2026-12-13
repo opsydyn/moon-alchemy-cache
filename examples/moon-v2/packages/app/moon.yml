@@ -1,0 +1,9 @@
+dependsOn: [shared]
+tasks:
+  build:
+    command: bun build.ts
+    inputs:
+      - build.ts
+      - /packages/shared/index.ts
+    outputs:
+      - result.txt

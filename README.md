@@ -63,4 +63,8 @@ export default Alchemy.Stack(
 )
 ```
 
-`retentionDays` defaults to 7. The Worker rejects artifacts larger than 8 MiB. Operations, teardown, and the credential rules are in [docs/operations.md](docs/operations.md). The threat model is in [SECURITY.md](SECURITY.md).
+`retentionDays` defaults to 7. The Worker rejects artifacts larger than 8 MiB. Moon 2.6.5 then builds that output locally and does not cache it.
+
+The request path and package boundaries are in [docs/architecture.md](docs/architecture.md). Status codes are in [docs/protocol.md](docs/protocol.md). Operations, teardown, and the credential rules are in [docs/operations.md](docs/operations.md). The threat model is in [SECURITY.md](SECURITY.md).
+
+A sample workspace is [examples/moon-v2](examples/moon-v2). Sample consumer workflows, which are not this repository's CI, are [examples/github](examples/github).

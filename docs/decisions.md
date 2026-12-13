@@ -53,3 +53,13 @@ One behavioural contract runs against both adapters through the cache request ha
 Raw request lines showed that the local runtime rewrites a backslash to a slash, drops a fragment, and answers an absolute-form request target with its own `500` before the Worker runs. Dot segments, encoded separators, double encoding, null bytes, duplicate slashes, uppercase keys, and query strings reach the Worker and return `400`, or name another instance and return `403`. Isolation rests on deriving the storage key from the authenticated principal, so no spelling needs to be recognised as hostile. Check the hosted edge's normalization during hosted acceptance.
 
 Moon 2.6.5 treats a readable AC entry whose CAS blobs are missing or corrupt as a miss. It rebuilds, exits zero, and does not report a remote restore. A separate AC and CAS expiry therefore costs a rebuild and needs no retention workaround. With no credential in the environment, Moon sends one anonymous `GET /status` and no cache traffic. A read credential in a CI-marked run gets `403` on upload, and the build still succeeds.
+
+An output of 8388609 bytes, one past the cap, is not published. Moon 2.6.5 warns `413 Payload Too Large`, skips caching the manifest, runs the task, writes the local file, and exits zero. With `retryCount: 1` the Worker recorded two refusals, both for 8388609 declared bytes. The cap stays 8 MiB. Raising it still needs a separate measurement.
+
+## Access logs
+
+**Status** — Accepted for the local MVP. A hosted counter sink remains unauthorized.
+
+Each request writes one JSON object to the Worker console after the response is chosen. The fields are `requestId`, `method`, `instance`, `kind`, `status`, `bytes`, `durationMs`, and `outcome`. `outcome` is `read` (GET or HEAD 200), `miss` (GET or HEAD 404), `write` (PUT 201), `integrity` (422), or `error`. `bytes` is the response length for a 200 and the declared `Content-Length` for a PUT, including a PUT the Worker rejects. The line does not include the authorization header, the token, the digest, the object key, or the body.
+
+The handoff names running totals. A counter kept on the isolate would reset whenever the isolate does, and Analytics Engine is a hosted cost, so neither is used. An operator sums these lines. `401` and `403` are `error`, not `miss`, so a tally of `miss` is not an authentication failure.

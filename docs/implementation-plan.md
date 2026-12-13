@@ -1,6 +1,6 @@
 # OPSYDYN Moon Cache implementation plan
 
-**Status** — Phase 0, Phase 1A, and Phase 1B passed locally, including the packed consumer. Phase 1C has local docs, operations, a threat model, a credential-free workflow, a synthetic-fixture benchmark, and a local pilot that restores this repository's Worker bundle. GitHub Actions passed that workflow on `f9a5dd4`. [Verification](verification.md#phase-1c--local-docs-and-credential-free-checks) records the commands. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
+**Status** — The local MVP is complete. Phase 0, Phase 1A, Phase 1B, and Phase 1C passed locally, including the packed consumer, the access log, the sample workspace, and a real Moon run one byte past the 8 MiB cap. Hosted deployment, publication, and Domain management stay unauthorized. [Verification](verification.md#local-mvp-close--access-log-sample-workspace-and-the-8-mib-moon-run) records the latest commands. [CODEX_HANDOFF.md](../CODEX_HANDOFF.md) remains the product and engineering specification.
 
 ## Change contract
 
