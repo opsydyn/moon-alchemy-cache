@@ -1,0 +1,27 @@
+{
+  "measuredAt": "2026-12-13T16:31:43.235Z",
+  "host": "https://mooncachedisposable-buildcacheoy6immvcsxhxsm5rbl5gwm4j.opsydyn.workers.dev",
+  "task": "cacheWorker:bundle",
+  "outputBytes": 92439,
+  "runs": [
+    {
+      "nonce": "1",
+      "cold": { "taskMs": 322, "pipeline": "1s", "ran": true },
+      "local": { "pipeline": "27ms", "ran": true },
+      "remote": { "taskMs": 383, "pipeline": "409ms", "ran": false }
+    },
+    {
+      "nonce": "2",
+      "cold": { "taskMs": 75, "pipeline": "293ms", "ran": true },
+      "local": { "pipeline": "25ms", "ran": true },
+      "remote": { "taskMs": 409, "pipeline": "437ms", "ran": false }
+    },
+    {
+      "nonce": "3",
+      "cold": { "taskMs": 79, "pipeline": "230ms", "ran": true },
+      "local": { "pipeline": "27ms", "ran": true },
+      "remote": { "taskMs": 536, "pipeline": "566ms", "ran": false }
+    }
+  ],
+  "note": "Each nonce changes the task input and not the bundle bytes. Restored files matched the writer byte for byte. Pipeline time is Moon's own Time line. No savings figure is claimed."
+}
