@@ -7,10 +7,10 @@
     "type": "git",
     "url": "git+https://github.com/opsydyn/moon-alchemy-cache.git"
   },
-  "type": "module",
-  "exports": {
-    ".": "./packages/cartridge/src/index.ts"
-  },
+  "workspaces": [
+    "experiments/*",
+    "packages/*"
+  ],
   "files": [
     "packages/cartridge/src",
     "packages/cartridge/dist/worker",
@@ -20,16 +20,12 @@
     "packages/cache-worker/src/protocol.ts",
     "packages/cache-worker/src/log.ts"
   ],
+  "type": "module",
+  "exports": {
+    ".": "./packages/cartridge/src/index.ts"
+  },
   "scripts": {
     "prepare": "bun packages/cartridge/scripts/stage-worker.ts"
-  },
-  "workspaces": ["experiments/*", "packages/*"],
-  "peerDependencies": {
-    "@alchemy.run/cloudflare": "2.0.0-beta.85",
-    "@effect/platform-bun": "4.1.2",
-    "@effect/platform-node": "4.1.2",
-    "alchemy": "2.0.0-beta.85",
-    "effect": "4.1.2"
   },
   "devDependencies": {
     "@alchemy.run/cloudflare": "2.0.0-beta.85",
@@ -38,6 +34,13 @@
     "@moonrepo/cli": "2.6.5",
     "alchemy": "2.0.0-beta.85",
     "effect": "4.1.2"
+  },
+  "peerDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.85 || 2.0.0-beta.88",
+    "@effect/platform-bun": "4.1.2 || 4.2.1",
+    "@effect/platform-node": "4.1.2 || 4.2.1",
+    "alchemy": "2.0.0-beta.85 || 2.0.0-beta.88",
+    "effect": "4.1.2 || 4.2.1"
   },
   "packageManager": "bun@1.4.4"
 }

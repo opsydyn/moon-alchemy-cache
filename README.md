@@ -48,7 +48,7 @@ bun add github:opsydyn/moon-alchemy-cache#<reviewed-commit> --trust
 
 Agents follow [skills/use-moon-cache/SKILL.md](skills/use-moon-cache/SKILL.md). The same skill is linked from `.cursor/skills`, `.claude/skills`, and `.codex/skills`.
 
-The cartridge peers exact Alchemy `2.0.0-beta.85`, Effect `4.1.2`, `@effect/platform-bun` `4.1.2`, and `@effect/platform-node` `4.1.2`. The installing repository supplies those versions.
+Supply one tested pair. Use Alchemy and @alchemy.run/cloudflare at `2.0.0-beta.85` with Effect `4.1.2`, or `2.0.0-beta.88` with Effect `4.2.1`. Match both `@effect/platform-bun` and `@effect/platform-node` to Effect. The peer ranges cannot enforce pairing across packages.
 
 ## Declare the cartridge
 

@@ -4,6 +4,6 @@
     "types": ["bun", "@cloudflare/workers-types"],
     "skipLibCheck": true
   },
-  "include": ["alchemy.run.ts", "alchemy-worker.ts"],
+  "include": ["alchemy.run.ts", "alchemy-worker.ts", "hosted.run.ts"],
   "exclude": []
 }

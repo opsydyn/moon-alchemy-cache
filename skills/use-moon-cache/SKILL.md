@@ -24,10 +24,7 @@ bun add github:opsydyn/moon-alchemy-cache#<reviewed-commit> --trust
 
 `--trust` is required. Bun runs `prepare` only for a trusted dependency, and that script copies the Worker into the package.
 
-The cartridge peers exact versions. The consuming repository must supply them:
-
-- `alchemy` and `@alchemy.run/cloudflare` at `2.0.0-beta.85`
-- `effect`, `@effect/platform-bun`, and `@effect/platform-node` at `4.1.2`
+Supply one tested pair. Use Alchemy and @alchemy.run/cloudflare at `2.0.0-beta.85` with Effect `4.1.2`, or `2.0.0-beta.88` with Effect `4.2.1`. Match both `@effect/platform-bun` and `@effect/platform-node` to Effect. The peer ranges cannot enforce pairing across packages. Keep trust scoped to `@opsydyn/moon-cache`. Check the resulting manifest for unrelated additions.
 
 If the repository already uses other versions, stop and ask before changing them.
 
